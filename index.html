@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Soukromé jízdy | Praha, letiště, ČR a okolní státy</title>
+  <meta name="description" content="Osobní a soukromá řidička pro muže i ženy, Mercedes-Benz CLA 250e. Praha, letištní transfery, celá ČR, Německo, Rakousko, Polsko a Slovensko. Na předchozí objednávku.">
+  <meta name="theme-color" content="#fbfaf8">
+  <link rel="canonical" href="https://pp-prague-services.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="cs_CZ">
+  <meta property="og:title" content="Soukromé jízdy">
+  <meta property="og:description" content="Jedna řidička, jeden vůz. Jízdy na předchozí objednávku z Prahy po ČR i do sousedních zemí.">
+  <meta property="og:url" content="https://pp-prague-services.github.io/">
+  <script>try{history.scrollRestoration="manual"}catch(e){}window.addEventListener("pageshow",function(){window.scrollTo(0,0)});</script>
+  <link rel="icon" href="favicon-32.png?v=5" sizes="32x32" type="image/png">
+  <link rel="icon" href="favicon.svg?v=5" type="image/svg+xml">
+  <link rel="shortcut icon" href="favicon.ico?v=5">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="intro.css">
+  <script src="intro.js"></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Service","name":"Osobní a soukromá řidička","serviceType":"Osobní přeprava na objednávku","areaServed":["Praha","Česká republika","Německo","Rakousko","Polsko","Slovensko"]}
+  </script>
+</head>
+<body>
+<header class="top">
+  <div class="brand" lang="en"><span class="mark" aria-hidden="true"><span>P</span><span>P</span></span><a href="index.html" aria-current="page" data-view="c">Private Chauffeur</a><a href="bodyguard.html" data-view="b">Personal Bodyguard</a></div>
+  <nav id="nav">
+    <a class="nav-cta" href="#poptavka">Poptat jízdu</a>
+    <a href="#kalkulacka">Spočítat cenu</a>
+    <a href="#objednavka">Jak objednat</a>
+    <a href="#o-mne">O mně a voze</a>
+    <a href="#kontakty">Kontakt</a>
+    <a href="podminky.html">Podmínky</a>
+  </nav>
+  <details class="lang">
+    <summary aria-label="Jazyk">CS</summary>
+    <div><span aria-current="true">Čeština</span><span class="soon">English <small>připravujeme</small></span></div>
+  </details>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu"><span></span><span></span></button>
+</header>
+
+<p class="strip"><span>Praha</span> <i aria-hidden="true">·</i> <span>Letiště</span> <i aria-hidden="true">·</i> <span>Celá ČR</span> <i aria-hidden="true">·</i> <span>Okolní státy</span></p>
+
+<main id="v-c">
+  <section id="uvod" class="hero mapped">
+    <div class="wrap hero-grid">
+      <div class="intro">
+        <h1>Soukromé jízdy</h1>
+        <p class="lead">Mercedes-Benz CLA 250e 2024.</p>
+        <p class="for-all">Diskrétně, klidně a bezpečně.<br>Pro muže i ženy.</p>
+      </div>
+      <div id="kalkulacka">
+        <h2 class="card-title">Kolik bude stát Vaše cesta?</h2>
+        <form id="calc" class="panel" novalidate>
+        <label>Místo vyzvednutí<input name="pickup" maxlength="200" autocomplete="street-address" placeholder="Ulice, číslo, město"></label>
+        <label>Cílová adresa<input name="destination" maxlength="200" placeholder="Např. Letiště Václava Havla"></label>
+        <div id="main-term"></div>
+        <label class="check"><input type="checkbox" name="hasAlt"> Alternativní termín</label>
+        <div id="alt-term" class="term" hidden></div>
+        <label class="check"><input type="checkbox" name="isReturn"> Chci i zpáteční jízdu</label>
+        <div class="return-box" hidden>
+          <div id="return-term"></div>
+        </div>
+        <button class="btn gold" type="submit">Spočítat orientační cenu</button>
+        <p class="error" role="alert"></p>
+        <div class="result" aria-live="polite" hidden></div>
+      </form>
+        <div id="poptavka">
+        <h2 class="card-title">Nezávazná poptávka</h2>
+      <form id="inquiry" class="panel" novalidate>
+        <fieldset><legend><i>1</i>Cestující a zavazadla</legend>
+        <div class="terminal-box" hidden><label>Terminál na letišti<input name="terminal" maxlength="40" placeholder="Např. Terminál 1"></label></div>
+        <div class="row">
+          <label>Počet cestujících<select name="passengers"><option>1</option><option>2</option></select></label>
+          <label>Příruční zavazadla<select name="bags"><option selected>0</option><option>1</option><option>2</option></select></label>
+        </div>
+        </fieldset>
+        <fieldset><legend><i>2</i>Váš kontakt</legend>
+        <label>Jméno a příjmení<input name="name" maxlength="80" autocomplete="name"></label>
+        <label>Telefonní číslo<input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+420 …"></label>
+        </fieldset>
+        <label>Poznámka (nepovinné)<textarea name="note" maxlength="500" rows="3" placeholder="Doplňující informace k Vaší cestě"></textarea></label>
+        <label class="check"><input type="checkbox" name="consent"> <span>Beru na vědomí, že jde o nezávaznou poptávku, a seznámil(a) jsem se s <a href="podminky.html">podmínkami</a> a se <a href="soukromi.html">zpracováním údajů</a>.</span></label>
+        <button class="btn gold" type="submit">Odeslat přes WhatsApp</button>
+        <p class="error" role="alert"></p>
+        <div class="result" aria-live="polite" hidden></div>
+      </form>
+        </div>
+      </div>
+        <ul class="key">
+          <li><b>Nejvýše 2 cestující</b> a 2 příruční zavazadla</li>
+        </ul>
+    </div>
+  </section>
+
+  <figure class="banner" data-photo="heroPhoto" data-alt="Vůz Mercedes-Benz CLA"></figure>
+
+  <section id="cenik" class="tint">
+    <div class="wrap split">
+      <h2>Základní informace</h2>
+      <dl id="pricelist" class="prices" hidden>
+        <div><dt>Minimální objednávka</dt><dd data-price="minFare"></dd><small>Platí i pro krátkou jízdu.</small></div>
+        <div><dt>Záloha předem</dt><dd class="tiers"><span><span>Praha a Středočeský kraj</span> <b data-price="depositPercentNear"></b></span><span><span>ostatní kraje a zahraničí</span> <b data-price="depositPercent"></b></span></dd></div>
+        <div><dt>Cesta do cíle mimo Prahu</dt><dd class="tiers"><span><span>do <span data-price="surchargeFreeKm"></span></span> <b>bez příplatku</b></span><span><span><span data-price="surchargeFreeKm"></span> až <span data-price="surchargeNearKm"></span></span> <b data-price="surchargeNearPercent"></b></span><span><span>nad <span data-price="surchargeNearKm"></span></span> <b data-price="surchargeFarPercent"></b></span></dd><small>Příplatek, pokud nevyužijete zpáteční jízdu.</small></div>
+        <div><dt>Cesta zpět</dt><dd data-price="returnDiscountPercent"></dd><small>Sleva na zpáteční cestu.</small></div>
+        <div><dt>Čekání při vyzvednutí</dt><dd class="tiers"><span>na letišti do 60 minut od dohodnutého času zdarma</span><span>jinde do 15 minut zdarma</span><span>každých dalších započatých 15 minut <b data-price="waitingPer15Min"></b></span></dd><small>Platí při vyzvednutí na sjednaném místě. Parkovné je v ceně.</small></div>
+        <div><dt>Čekání mezi cestou tam a zpět</dt><dd class="tiers"><span>každých 15 minut, do 1 hodiny <b data-price="waitingPer15Min"></b></span><span>3 hodiny <b data-price="waiting3h"></b></span><span>6 hodin <b data-price="waiting6h"></b></span><span>12 hodin <b data-price="waiting12h"></b></span><span>24 hodin <b data-price="waiting24h"></b></span><span>48 hodin <b data-price="waiting48h"></b></span></dd><small>Delší čekání se počítá podle nejbližšího vyššího času, např. 4 hodiny jako 6 hodin. Veškeré náklady řidičky během čekání jsou zahrnuty v ceně.</small></div>
+        <div id="na-zavolani"><dt>Individuálně do 24 hodin</dt><dd class="tiers"><span>Praha <b data-price="shortNoticeFee"></b></span><span>mimo Prahu <b data-price="shortNoticeFeeOutside"></b></span><span>mimo ČR <b data-price="shortNoticeFeeAbroad"></b></span></dd><small>Příplatek k ceně jízdy.</small></div>
+        <div><dt>Noční jízdy</dt><dd class="tiers"><span>vyzvednutí 22:00 až 24:00 <b data-price="nightEveningPercent"></b></span><span>vyzvednutí 0:00 až 6:00 <b data-price="nightLatePercent"></b></span></dd><small>Příplatek podle času vyzvednutí.</small></div>
+        <div><dt>Státní svátky</dt><dd data-price="holidaySurchargePercent"></dd><small>(24. 12., 31. 12. a 1. 1. nejsou k dispozici)</small></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="objednavka" class="tint">
+    <div class="wrap">
+      <h2>Jak jízdu objednat</h2>
+      <ol class="steps">
+        <li><b>Vyplňte nezávaznou poptávku</b></li>
+        <li><b>Odešlete ji přes WhatsApp</b></li>
+        <li><b>Poptávku Vám potvrdím</b><span>Poté uhradíte zálohu na účet. Termín je rezervován až po jejím přijetí.</span></li>
+      </ol>
+      <p class="note">Služba není dostupná nepřetržitě. Jízdu objednanou do 24 hodin potvrdím pouze v případě volné kapacity.</p>
+    </div>
+  </section>
+
+  <section id="o-mne" class="tint">
+    <div class="wrap split">
+      <h2>O mně a voze</h2>
+      <div>
+        <p><span data-site="driverName" data-before="Jmenuji se " data-after=". "></span>Služby poskytuji osobně, s&nbsp;důrazem na profesionalitu a&nbsp;diskrétnost.</p>
+        <p>Služby nezajišťuje dispečink ani střídající se řidiči. Informace o klientech a trasách zůstávají pouze u mě.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakty" class="tint">
+    <div class="wrap narrow">
+      <h2>Kontakt</h2>
+      <p><a href="#poptavka">Kontaktujte mě prostřednictvím poptávky</a></p>
+      <p class="mail-line" hidden>Máte-li jakékoli dotazy, neváhejte se obrátit na e-mail <a data-mail></a>.</p>
+    </div>
+  </section>
+</main>
+
+<main id="v-b" hidden>
+  <section id="b-uvod" class="hero mapped">
+    <div class="wrap hero-grid">
+      <div class="intro">
+        <h1>Osobní ochrana</h1>
+        <p class="for-all">Diskrétně, klidně a bezpečně.<br>Pro muže i ženy.</p>
+      </div>
+      <div id="b-poptavka">
+        <h2 class="card-title">Nezávazná poptávka</h2>
+        <form id="guard-form" class="panel" novalidate>
+          <fieldset><legend><i>1</i>Vyplnění poptávky</legend>
+          <label>Služba
+            <select name="kind">
+              <option value="">Vyberte</option>
+              <option>Osobní doprovod</option>
+              <option>Ochrana při přepravě</option>
+              <option>Akce nebo společenská událost</option>
+              <option>Cesta nebo letiště</option>
+              <option>Ochrana majetku a objektů</option>
+              <option>Něco jiného</option>
+            </select>
+          </label>
+          <div id="b-term"></div>
+          <label>Kde (město nebo místo)<input name="where" maxlength="120" placeholder="Např. Praha"></label>
+          <label>Pro kolik osob<select name="people"><option>1</option><option>2</option><option>3</option><option>4 a více</option></select></label>
+          </fieldset>
+          <fieldset><legend><i>2</i>Váš kontakt</legend>
+          <label>Jméno a příjmení<input name="name" maxlength="80" autocomplete="name"></label>
+          <label>Telefonní číslo<input name="phone" type="tel" maxlength="20" autocomplete="tel" placeholder="+420 …"></label>
+          </fieldset>
+          <label>Poznámka (nepovinné)<textarea name="note" maxlength="400" rows="3" placeholder="Pouze stručně. Citlivé podrobnosti projednáme telefonicky."></textarea></label>
+          <label class="check"><input type="checkbox" name="consent"> <span>Beru na vědomí, že jde o nezávaznou poptávku, a seznámil(a) jsem se s <a href="podminky-ochrany.html">podmínkami</a> a se <a href="soukromi-ochrany.html">zpracováním údajů</a>.</span></label>
+          <button class="btn gold" type="submit">Odeslat přes WhatsApp</button>
+          <p class="error" role="alert"></p>
+          <div class="result" aria-live="polite" hidden></div>
+        </form>
+      </div>
+      <ul class="key">
+        <li><b>Individuální podmínky.</b> Rozsah, délka i cena služby se stanovují předem.</li>
+        <li><b>Pro koho.</b> Pro podnikatele, rodiny, veřejně známé osoby i ženy cestující samy.</li>
+        <li><b>Diskrétnost.</b> Každou poptávku vyřizujeme diskrétně.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="b-sluzby" class="tint">
+    <div class="wrap split">
+      <h2>Základní informace</h2>
+      <ul class="svc">
+        <li><b>Osobní doprovod</b><span>Během dne, na jednání i v osobním volnu.</span></li>
+        <li><b>Ochrana při přepravě</b><span>Doprovod a ochrana během cesty.</span></li>
+        <li><b>Akce a události</b><span>Příchod, odchod a pobyt na místě.</span></li>
+        <li><b>Cesty a letiště</b><span>Doprovod po Praze, po ČR i do sousedních států.</span></li>
+        <li><b>Ochrana majetku a objektů</b><span>Dohled nad majetkem a objekty po dohodnutou dobu.</span></li>
+        <li><b>Doprava</b><span>Dopravu lze využít samostatně u služby Private Chauffeur, případně lze zajistit větší vůz. Vše se řeší individuálně.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="b-objednavka" class="tint">
+    <div class="wrap">
+      <h2>Jak službu objednat</h2>
+      <ol class="steps">
+        <li><b>Vyplňte nezávaznou poptávku</b></li>
+        <li><b>Odešlete ji přes WhatsApp</b></li>
+        <li><b>Budeme Vás kontaktovat</b><span>Podrobnosti projednáme osobně nebo telefonicky. Termín je rezervován až po písemném potvrzení.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="b-o-mne" class="tint">
+    <div class="wrap split">
+      <h2>O službě</h2>
+      <div>
+        <p>Služby poskytujeme s&nbsp;důrazem na profesionalitu a&nbsp;diskrétnost.</p>
+        <p>Služby nezajišťuje dispečink ani střídající se osoby. Informace o klientech a místech doprovodu sdělujeme pouze těm, kdo je nezbytně potřebují.</p>
+        <p>Podle potřeby je možné zajistit spolupráci s&nbsp;bývalými příslušníky ochranných složek.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="b-kontakty" class="tint">
+    <div class="wrap narrow">
+      <h2>Kontakt</h2>
+      <p><a href="#b-poptavka">Kontaktujte nás prostřednictvím poptávky</a></p>
+      <p class="mail-line" hidden>Máte-li jakékoli dotazy, neváhejte se obrátit na e-mail <a data-mail></a>.</p>
+    </div>
+  </section>
+</main>
+
+<div class="bar"><a class="btn" href="#kalkulacka">Spočítat cenu</a><a class="btn gold" href="#poptavka">Poptat jízdu</a></div>
+
+<footer>
+  <p><a href="soukromi.html">Zpracování osobních údajů</a></p>
+</footer>
+
+<dialog id="wheel-dialog" aria-labelledby="wheel-title">
+  <div class="wheel-head">
+    <button type="button" data-wheel="cancel">Zrušit</button>
+    <strong id="wheel-title"></strong>
+    <button type="button" data-wheel="ok">Hotovo</button>
+  </div>
+  <div class="wheels"></div>
+</dialog>
+
+<script src="site-config.js"></script>
+<script src="common.js?v=4"></script>
+<script src="guard.js?v=4"></script>
+<script src="wheel.js?v=4"></script>
+<script src="map.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="suggest.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+/* Úvodní obrazovka: burgundy pozadí, PP se nakreslí, nahoře Šofér / Bodyguard */
+#intro{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(120% 90% at 50% 40%,#8a1236 0%,#7d0f31 45%,#4a0a1e 100%);color:#fff;
+  padding:24px calc(24px + env(safe-area-inset-right,0px)) 24px calc(24px + env(safe-area-inset-left,0px));overflow:hidden;transition:opacity .8s ease;will-change:opacity;cursor:pointer}
+#intro.out{opacity:0;pointer-events:none}
+html.intro-on,html.intro-on body{overflow:hidden}
+html.intro-on:not(.intro-ready) body{opacity:0}
+#intro .skip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font:500 .72rem/1 var(--sans,system-ui,sans-serif);letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:intro-fade .4s 1.4s forwards;color:#fff}
+
+@keyframes intro-mono{to{clip-path:inset(0 0 0 0)}}
+@keyframes intro-fade{to{opacity:.6}}
+
+#intro{--u:clamp(4.7rem,19.5vw,10.4rem)}
+#intro .lockup{display:flex;align-items:center;transform:translate(calc(var(--u)*.055),calc(var(--u)*.03));font-family:var(--serif,'Nadpisy',Georgia,serif)}
+#intro .mono{font-size:calc(var(--u)*.957);position:relative;top:.037em;line-height:1;display:flex;flex:none;transform:translateX(calc(var(--u)*1.09));animation:intro-shift .6s cubic-bezier(.45,0,.2,1) .85s forwards}
+#intro .mono span{display:block;clip-path:inset(100% 0 0 0);animation:intro-mono .45s cubic-bezier(.7,0,.2,1) .1s forwards}
+#intro .mono span+span{margin-left:-.37em;animation-delay:.4s}
+#intro .txt{display:flex;flex-direction:column;font-size:calc(var(--u)*.3);line-height:1.45;position:relative;box-sizing:border-box;width:7.14em;padding:0 .9em;white-space:nowrap;margin-left:calc(var(--u)*.03);clip-path:inset(0 100% 0 0);opacity:0;animation:intro-open .6s cubic-bezier(.45,0,.2,1) .85s forwards}
+#intro .t2{opacity:.7}
+@keyframes intro-open{to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes intro-shift{from{transform:translateX(calc(var(--u)*1.09))}to{transform:none}}
+#intro .rt{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#intro .rt *{stroke:#fff;fill:none;stroke-width:5.9}
+#intro .rt .d{fill:#fff;stroke:none}
+#intro .mono span:first-child{position:relative;z-index:2;-webkit-text-stroke:.11em #7d0f31;paint-order:stroke fill}
+#intro .mono span+span{position:relative;z-index:1}
+#intro .rt path{stroke-dasharray:1;stroke-dashoffset:1;animation:intro-line .55s cubic-bezier(.6,0,.3,1) 1.3s forwards}
+#intro .rt .d{opacity:0;animation:intro-pop .2s ease 1.2s forwards}
+#intro .rt circle:not(.d){opacity:0;animation:intro-pop .2s ease 1.8s forwards}
+@keyframes intro-line{to{stroke-dashoffset:0}}
+@keyframes intro-pop{to{opacity:1}}
+/* uživatelé s vypnutými animacemi: hotové logo bez pohybu */
+#intro.rm *{animation:none!important;clip-path:none!important;opacity:1!important;stroke-dashoffset:0!important;-webkit-mask-image:none!important;mask-image:none!important}
+#intro.rm .t2{opacity:.7!important}
+#intro.rm .mono{transform:none!important}
+#intro.rm .skip{opacity:0!important}

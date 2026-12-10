@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zpracování osobních údajů | Osobní a soukromá řidička</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#fbfaf8">
+</head>
+<body>
+<main class="wrap narrow page">
+  <p><a href="index.html">← Zpět na web</a></p>
+  <h1>Zpracování osobních údajů</h1>
+  <p><strong>Správce:</strong> <span id="controller">[doplňte jméno, IČO, sídlo a kontakt]</span></p>
+  <h2>Jaké údaje zpracovávám, proč a na jakém základě</h2>
+  <ul>
+    <li><strong>Poptávka a přeprava:</strong> jméno, telefonní číslo, adresy, terminál, termíny, počet cestujících a zavazadel a poznámka. Tyto údaje slouží k přípravě nabídky, uzavření smlouvy a jejímu splnění (čl. 6 odst. 1 písm. b nařízení GDPR).</li>
+    <li><strong>Údaje potřebné pro smlouvu:</strong> adresa, datum narození nebo IČO a e-mail objednatele a jména cestujících. Jejich zpracování vyžaduje smlouva a zákon o silniční dopravě (písm. b a c).</li>
+    <li><strong>Platby a doklady:</strong> jméno plátce, číslo účtu, výše a datum platby a údaje uvedené na dokladu. Zpracovávám je z důvodu plnění smlouvy a daňových a účetních povinností (písm. b a c).</li>
+    <li><strong>Reklamace a spory:</strong> údaje o přepravě a související komunikace. Zpracovávám je k plnění zákonných povinností a k ochraně právních nároků (písm. c a f).</li>
+    <li><strong>Provoz a zabezpečení webu:</strong> IP adresa a technické údaje, a to z důvodu oprávněného zájmu na ochraně webu před zneužitím (písm. f).</li>
+  </ul>
+  <p>Údaje označené ve formuláři jako povinné je nutné uvést, jinak nemohu nabídku připravit. Poznámka je nepovinná. Neuvádějte v ní prosím údaje o zdravotním stavu, pokud to pro přepravu není nezbytné.</p>
+  <h2>Komu mohou být údaje zpřístupněny</h2>
+  <ul>
+    <li>Web údaje z formuláře neukládá do žádné databáze.</li>
+    <li>Místo vyzvednutí a cíl cesty se prostřednictvím mého serveru (Cloudflare) odesílají službě openrouteservice (HeiGIT, Německo), která vyhledá adresu a vypočte trasu. Kvůli našeptávání adres se odesílá i již rozepsaný text. K vyhledání adres v České republice slouží též veřejný registr RUIAN, který spravuje Český úřad zeměměřický a katastrální.</li>
+    <li>Mapu načítá přímo Váš prohlížeč ze serverů projektu OpenStreetMap. Ty tak mohou zjistit Vaši IP adresu a zobrazovanou oblast.</li>
+    <li>Poptávku odesíláte sami prostřednictvím aplikace WhatsApp (společnost Meta), která se řídí vlastními podmínkami.</li>
+    <li>Technické údaje zpracovává provozovatel hostingu webu (GitHub) a poskytovatel serveru (Cloudflare).</li>
+    <li>Podle potřeby banka, účetní nebo daňový poradce a orgány veřejné moci, pokud to stanoví zákon.</li>
+  </ul>
+  <p>Společnosti Cloudflare, GitHub a Meta mohou údaje zpracovávat i mimo Evropskou unii, zejména ve Spojených státech amerických, a to na základě rámce EU–USA pro ochranu osobních údajů nebo standardních smluvních doložek.</p>
+  <p>Zásady ochrany osobních údajů jednotlivých služeb: <a href="https://heigit.org/privacy-policy/">HeiGIT</a>, <a href="https://osmfoundation.org/wiki/Privacy_Policy">OpenStreetMap</a>, <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">GitHub</a>, <a href="https://www.whatsapp.com/legal/privacy-policy-eea">WhatsApp</a>.</p>
+  <h2>Jak dlouho údaje uchovávám</h2>
+  <ul>
+    <li>Poptávky, na jejichž základě nevznikla smlouva: nejdéle 3 měsíce.</li>
+    <li>Údaje o objednané přepravě a související komunikace: 4 roky od uskutečnění nebo zrušení přepravy, v případě sporu do jeho skončení.</li>
+    <li>Daňové a účetní doklady: po dobu stanovenou zákonem, zpravidla nejdéle 10 let.</li>
+  </ul>
+  <h2>Vaše práva</h2>
+  <p>Máte právo na přístup k osobním údajům, na jejich opravu nebo výmaz, na omezení zpracování a na přenositelnost údajů. <strong>Proti zpracování založenému na oprávněném zájmu můžete vznést námitku.</strong> Své právo uplatníte na kontaktu uvedeném výše; odpovím Vám nejpozději do jednoho měsíce. Máte rovněž právo podat stížnost u Úřadu pro ochranu osobních údajů, Pplk. Sochora 27, 170 00 Praha 7, <a href="https://uoou.gov.cz">uoou.gov.cz</a>.</p>
+  <p>Cenu v kalkulačce počítá automaticky program. Je nezávazná a o přepravě rozhoduji vždy osobně. Profilování neprovádím. Web nepoužívá analytické ani reklamní soubory cookies.</p>
+</main>
+</main>
+<script src="site-config.js"></script>
+<script>
+  const s = window.SITE;
+  const parts = [s.driverName, s.businessId && 'IČO ' + s.businessId, s.businessInfo, s.phoneDisplay].filter(Boolean);
+  if (parts.length) document.getElementById('controller').textContent = parts.join(', ');
+</script>
+</body>
+</html>

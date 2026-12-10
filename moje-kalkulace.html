@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Kontrola kalkulace</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#fbfaf8">
+</head>
+<body>
+<main class="wrap narrow page">
+  <h1>Kontrola kalkulace</h1>
+  <p class="muted">Jen pro majitelku. Bez hesla (OWNER_TOKEN) server detail nevydá. Heslo se nikam neukládá.</p>
+  <form class="panel" id="owner">
+    <label>Heslo<input name="token" type="password" required autocomplete="current-password"></label>
+    <label>Místo vyzvednutí<input name="pickup" required></label>
+    <label>Cílová adresa<input name="destination" required></label>
+    <label>Typ<select name="stop"><option value="">Jen tam</option><option value="15">Zpáteční, 15 minut</option><option value="30">Zpáteční, 30 minut</option><option value="45">Zpáteční, 45 minut</option><option value="60">Zpáteční, 60 minut</option><option value="180">Zpáteční, 3 hodiny</option><option value="360">Zpáteční, 6 hodin</option><option value="720">Zpáteční, 12 hodin</option><option value="1440">Zpáteční, 24 hodin</option><option value="2880">Zpáteční, 48 hodin</option></select></label>
+    <button class="btn gold">Spočítat</button>
+    <div class="result" hidden><pre></pre></div>
+  </form>
+</main>
+<script src="site-config.js"></script>
+<script src="common.js"></script>
+<script>
+  const f = document.getElementById('owner');
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const el = f.elements;
+    let text;
+    try {
+      const r = await window.App.api('/api/owner/quote',
+        window.App.tripBody(el.pickup.value, el.destination.value, el.stop.value),
+        { Authorization: 'Bearer ' + el.token.value });
+      const d = r.detail;
+      text = d ? [`Vyzvednutí: ${r.pickup}`, `Cíl: ${r.destination}`, `Přistavení: ${d.approachKm} km`, `Jízda zákazníka: ${d.rideKm} km`,
+        `Čekání: ${d.waitingCzk} Kč`,
+        `Vypočtená cena: ${d.calculatedPrice} Kč`, `Zákazník vidí: ${r.price == null ? 'individuální nabídka – ' + r.reason : r.price + ' Kč'}`].join('\n')
+        : r.reason;
+    } catch (err) { text = err.message; }
+    f.querySelector('pre').textContent = text;
+    f.querySelector('.result').hidden = false;
+  };
+</script>
+</body>
+</html>

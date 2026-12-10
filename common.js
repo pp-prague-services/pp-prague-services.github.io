@@ -1,0 +1,147 @@
+// Funkce bez závislosti na stránce (formátování, sestavení zprávy, volání API).
+(() => {
+  const pad = (n) => String(n).padStart(2, '0');
+  const formatDate = (d) => `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  const parseDateTime = (date, time) => {
+    const [d, m, y] = date.split('.').map(Number);
+    const [h, min] = time.split(':').map(Number);
+    return new Date(y, m - 1, d, h, min);
+  };
+  const formatDuration = (min) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${pad(min % 60)} min`);
+  const formatPrice = (p) => `${p.toLocaleString('cs-CZ')} Kč`;
+  const stopLabel = (v) => {
+    const m = Number(v);
+    return m <= 60 ? `${m} minut` : `${m / 60} ${m === 180 ? 'hodiny' : 'hodin'}`;
+  };
+
+  function buildMessage(d) {
+    const term = (t) => `${t.date} v ${t.time}`;
+    const lines = [
+      'Dobrý den, posílám nezávaznou poptávku jízdy.', '',
+      `Jméno: ${d.name}`,
+      `Telefon: ${d.phone}`,
+      `Vyzvednutí: ${d.pickup}`,
+      `Cíl: ${d.destination}`,
+      `Datum a čas: ${term(d.terms[0])}`,
+      ...d.terms.slice(1).map((t) => `Alternativní termín: ${term(t)}`),
+      `Počet cestujících: ${d.passengers}`,
+      `Zavazadla: ${d.bags}`,
+      `Zpáteční cesta: ${!d.stop ? 'ne' : `ano, vyzvednutí ${d.stop.date} v ${d.stop.time}`}`,
+    ];
+    if (d.terminal) lines.push(`Terminál: ${d.terminal}`);
+    if (d.express) lines.push('Objednávka individuálně do 24 hodin: ano');
+    lines.push(`Orientační cena: ${d.quote?.price != null ? formatPrice(d.quote.price) + (d.terms.length > 1 ? ' (pro hlavní termín)' : '') : 'prosím o individuální nabídku'}`);
+    (d.altQuotes || []).forEach((q, i) => lines.push(`Orientační cena (alternativní termín ${term(d.terms[i + 1])}): ${q?.price != null ? formatPrice(q.price) : 'prosím o individuální nabídku'}`));
+    if (d.quote?.deposit != null) lines.push(`Záloha ${d.quote.depositPercent} % po potvrzení: ${formatPrice(d.quote.deposit)}`);
+    if (d.note) lines.push(`Poznámka: ${d.note}`);
+    return lines.join('\n');
+  }
+
+  async function getTurnstileToken() {
+    const key = window.SITE.turnstileSiteKey;
+    if (!key) return undefined;
+    if (!window.turnstile) {
+      await new Promise((ok, fail) => {
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.onload = ok;
+        s.onerror = () => { s.remove(); fail(new Error('turnstile')); };
+        document.head.append(s);
+      });
+    }
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:99';
+    document.body.append(box);
+    try {
+      return await new Promise((ok, fail) => {
+        window.turnstile.render(box, { sitekey: key, appearance: 'interaction-only', callback: ok, 'error-callback': () => fail(new Error('turnstile')) });
+      });
+    } finally { box.remove(); }
+  }
+
+  async function api(path, body, headers = {}) {
+    const base = window.SITE.apiBaseUrl.replace(/\/$/, '');
+    if (!base) throw new Error('Kalkulačka zatím není připojena.');
+    let res;
+    try {
+      res = await fetch(base + path, body
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal: AbortSignal.timeout(25000) }
+        : { signal: AbortSignal.timeout(10000) });
+    } catch { throw new Error('Kalkulačka je teď nedostupná. Zkuste to později.'); }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Kalkulačka je teď nedostupná.');
+    return data;
+  }
+
+  // datum "DD.MM.RRRR" -> "RRRR-MM-DD"
+  const isoDate = (d) => (d ? d.split('.').reverse().join('-') : '');
+  const tripBody = (pickup, destination, stop, express, date, time) => ({ pickup, destination, express: !!express, date: isoDate(date), time: /^\d{1,2}:\d{2}$/.test(time || '') ? pad(time.split(':')[0]) + ':' + time.split(':')[1] : undefined,
+    trip: stop ? 'return' : 'oneway',
+    ...(stop ? { returnDate: isoDate(stop.date), returnTime: /^\d{1,2}:\d{2}$/.test(stop.time || '') ? pad(stop.time.split(':')[0]) + ':' + stop.time.split(':')[1] : undefined } : {}) });
+
+  // Termín v minulosti nejde vybrat: pokud je dnešní den a čas už uplynul, čas se přesune na nejbližší možný (po 5 minutách)
+  const fixPast = (button) => {
+    const row = button.closest('.row');
+    const date = row && row.querySelector('[data-kind=date]');
+    const time = row && row.querySelector('[data-kind=time]');
+    if (!date || !time || !date.dataset.value || !/^\d{1,2}:\d{2}$/.test(time.dataset.value)) return;
+    const now = new Date();
+    if (parseDateTime(date.dataset.value, time.dataset.value) > now) return;
+    const next = new Date(Math.ceil((now.getTime() + 60000) / 300000) * 300000);
+    const sameDay = next.getFullYear() === now.getFullYear() && next.getMonth() === now.getMonth() && next.getDate() === now.getDate();
+    time.dataset.value = sameDay ? `${pad(next.getHours())}:${pad(next.getMinutes())}` : '';
+    time.textContent = sameDay ? time.dataset.value : '--:--';
+  };
+
+  window.App = { fixPast, isoDate, closedDays: ['12-24', '12-31', '01-01'], pad, formatDate, parseDateTime, formatDuration, formatPrice, stopLabel, buildMessage, getTurnstileToken, api, tripBody };
+})();
+
+// Přepínač Private Chauffeur / Personal Bodyguard: bez načítání nové stránky. Obsah jemně zmizí do bílé a potom naběhne druhý.
+(() => {
+  const NAV = {
+    c: document.getElementById('nav') && document.getElementById('nav').innerHTML,
+    b: '<a class="nav-cta" href="#b-poptavka">Poptat službu</a><a href="#b-objednavka">Jak objednat</a><a href="#b-o-mne">O službě</a><a href="#b-kontakty">Kontakt</a><a href="podminky-ochrany.html">Podmínky</a><a href="soukromi-ochrany.html">Zásady</a>',
+  };
+  const TITLE = { c: document.title, b: 'Osobní ochrana | Praha, letiště, ČR a okolní státy' };
+  const vc = document.getElementById('v-c'), vb = document.getElementById('v-b');
+  if (!vc || !vb) return;
+  const nav = document.getElementById('nav'), bar = document.querySelector('.bar');
+  const links = [...document.querySelectorAll('.brand a')];
+  let current = 'c', busy = false;
+  const fade = [vc, vb, document.querySelector('footer'), bar].filter(Boolean);
+  function mark(v) { links.forEach((a) => (a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'))); }
+  function show(v) {
+    vc.hidden = v !== 'c'; vb.hidden = v !== 'b';
+    nav.innerHTML = NAV[v]; nav.classList.remove('open');
+    const btn = document.querySelector('.menu-btn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (bar) bar.hidden = v !== 'c';
+    const fl = document.querySelector('footer a'); if (fl) fl.href = v === 'b' ? 'soukromi-ochrany.html' : 'soukromi.html';
+    document.title = TITLE[v];
+    mark(v);
+    current = v;
+    const root = document.documentElement;
+    root.style.scrollBehavior = 'auto';           // bez plynulého rolování: nahoru skočí hned, dokud je obsah neviditelný
+    void getComputedStyle(root).scrollBehavior;   // vynutí použití nastavení
+    window.scrollTo(0, 0);
+    document.scrollingElement.scrollTop = 0;
+    root.style.scrollBehavior = '';
+  }
+  function go(v, instant) {
+    if (v === current || busy) return;
+    if (instant) { show(v); return; }
+    busy = true;
+    mark(v);                                       // názvy v záhlaví se přepnou hned a plynule, bez čekání na obsah
+    fade.forEach((n) => n.classList.add('view-out'));
+    setTimeout(() => {
+      show(v);
+      requestAnimationFrame(() => { fade.forEach((n) => n.classList.remove('view-out')); busy = false; });
+    }, 260);
+  }
+  links.forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    a.blur();
+    go(a.dataset.view);
+    try { history.replaceState(null, '', a.dataset.view === 'b' ? '#bodyguard' : location.pathname); } catch (err) {}
+  }));
+  if (location.hash === '#bodyguard') go('b', true);
+})();
