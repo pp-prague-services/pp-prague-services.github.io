@@ -143,7 +143,7 @@
       view.remove();
       legacyMap(box, from, to);
     };
-    const timer = setTimeout(useLegacy, 7000);
+    const timer = setTimeout(useLegacy, 15000);
     loadApple().then((mk) => {
       if (done) return;
       mk.addEventListener('error', useLegacy);
@@ -164,4 +164,6 @@
     }).catch(useLegacy);
     return box;
   };
+  // knihovna mapy Apple se stáhne předem, aby mapa po výpočtu ceny naskočila rychleji
+  window.addEventListener('load', () => setTimeout(() => loadApple().catch(() => {}), 1200));
 })();
