@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Zkouška mapy</title>
+<style>body{font:16px/1.5 system-ui;margin:16px}#m{height:320px;border:1px solid #999;margin:12px 0}pre{white-space:pre-wrap;background:#f3f3f3;padding:10px}</style>
+<script src="site-config.js"></script></head><body>
+<h3>Zkouška mapy Apple</h3><div id="m"></div><pre id="log">Spouštím…</pre>
+<script>
+const log = (t) => { document.getElementById('log').textContent += '\n' + t; };
+const base = window.SITE.apiBaseUrl.replace(/\/$/, '');
+(async () => {
+  try {
+    const r = await fetch(base + '/api/maptoken');
+    log('Token: HTTP ' + r.status);
+    const j = await r.json();
+    if (!j.token) { log('Odpověď serveru: ' + JSON.stringify(j)); return; }
+    log('Token vydán, délka ' + j.token.length);
+    const p = JSON.parse(atob(j.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+    log('Team ID: ' + p.iss + ', origin: ' + p.origin);
+  } catch (e) { log('Chyba tokenu: ' + e.message); return; }
+  const s = document.createElement('script');
+  s.src = 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js'; s.crossOrigin = 'anonymous';
+  s.onerror = () => log('Nepodařilo se načíst mapkit.js');
+  s.onload = () => {
+    log('mapkit.js načten');
+    mapkit.addEventListener('configuration-change', (e) => log('configuration-change: ' + e.status));
+    mapkit.addEventListener('error', (e) => log('CHYBA MapKit: ' + e.status));
+    mapkit.init({ authorizationCallback: (done) => fetch(base + '/api/maptoken').then((r) => r.json()).then((j) => done(j.token)), language: 'cs' });
+    const m = new mapkit.Map('m', { mapType: mapkit.Map.MapTypes.MutedStandard });
+    m.region = new mapkit.CoordinateRegion(new mapkit.Coordinate(50.08, 14.42), new mapkit.CoordinateSpan(0.3, 0.3));
+    m.addEventListener('region-change-end', () => log('mapa vykreslena'));
+  };
+  document.head.append(s);
+})();
+</script></body></html>
