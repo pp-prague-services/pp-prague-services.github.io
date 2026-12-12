@@ -4,7 +4,7 @@
 (() => {
   const LIB = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl';
   const STYLE = 'https://tiles.openfreemap.org/styles/positron';
-  const USE_VECTOR = false;
+  const USE_VECTOR = true;
   let loading;
   const loadLib = () => loading ||= new Promise((resolve, reject) => {
     if (window.maplibregl) return resolve(window.maplibregl);
@@ -13,6 +13,28 @@
     js.onload = () => (window.maplibregl ? resolve(window.maplibregl) : reject(new Error('maplibre')));
     js.onerror = () => reject(new Error('maplibre'));
     document.head.append(css, js);
+  });
+
+  const APPLE = 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js';
+  let appleLoading;
+  const loadApple = () => appleLoading ||= new Promise((resolve, reject) => {
+    const base = ((window.SITE && window.SITE.apiBaseUrl) || '').replace(/\/$/, '');
+    if (!base) return reject(new Error('api'));
+    const js = Object.assign(document.createElement('script'), { src: APPLE, async: true, crossOrigin: 'anonymous' });
+    js.onload = () => {
+      try {
+        window.mapkit.init({
+          authorizationCallback: (done) => {
+            fetch(`${base}/api/maptoken`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('token'))))
+              .then((j) => done(j.token)).catch(reject);
+          },
+          language: 'cs',
+        });
+        resolve(window.mapkit);
+      } catch (e) { reject(e); }
+    };
+    js.onerror = () => reject(new Error('mapkit'));
+    document.head.append(js);
   });
 
   const pin = (cls) => Object.assign(document.createElement('i'), { className: `pin ${cls}` });
@@ -51,11 +73,8 @@
     dot('from', a); dot('to', b);
   }
 
-  window.dotMap = (from, to) => {
-    const box = document.createElement('div');
-    box.className = 'dotmap';
-    box.setAttribute('role', 'img');
-    box.setAttribute('aria-label', 'Mapa: zelený bod je vyzvednutí, červený bod je cíl');
+  // Záložní mapy (OpenFreeMap, případně obrázkové dlaždice), když se mapa Apple nenačte.
+  const legacyMap = (box, from, to) => {
     const view = document.createElement('div');
     view.className = 'dotmap-view';
     credit(box);
@@ -71,7 +90,7 @@
       view.remove(); raster(box, from, to);
     };
     // když se nic nenačte do 8 sekund (knihovna, styl nebo dlaždice), použijí se obrázkové dlaždice
-    const timer = setTimeout(fallback, 8000);
+    const timer = setTimeout(fallback, 6000);
     loadLib().then((ml) => {
       if (finished) return;
       map = new ml.Map({
@@ -89,12 +108,60 @@
       });
       map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
       // mapa je v pořádku, až když se vykreslí (událost idle); jinak po 8 sekundách nastoupí obrázkové dlaždice
-      map.once('idle', () => { finished = true; clearTimeout(timer); });
+      // minimalistický vzhled: bez popisků, značek, budov a hranic; zůstanou jen cesty, voda a zeleň
+      const simplify = () => {
+        try {
+          for (const l of map.getStyle().layers) {
+            if (l.type === 'symbol' || /building|poi|label|name|shield|housenumber|boundary|aeroway|aerialway|rail|ferry/i.test(l.id)) {
+              map.setLayoutProperty(l.id, 'visibility', 'none');
+            }
+          }
+        } catch (e) { /* styl se ještě nenačetl */ }
+      };
+      map.on('styledata', simplify);
+      map.once('load', () => { simplify(); finished = true; clearTimeout(timer); });
       map.on('error', (e) => { if (!map.loaded() && !map.isStyleLoaded()) fallback(); });
       new ml.Marker({ element: pin('from') }).setLngLat([from.lng, from.lat]).addTo(map);
       new ml.Marker({ element: pin('to') }).setLngLat([to.lng, to.lat]).addTo(map);
       new ResizeObserver(() => map.resize()).observe(box);
     }).catch(fallback);
+  };
+
+  window.dotMap = (from, to) => {
+    const box = document.createElement('div');
+    box.className = 'dotmap';
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', 'Mapa: zelený bod je vyzvednutí, červený bod je cíl');
+    const view = document.createElement('div');
+    view.className = 'dotmap-view';
+    box.append(view);
+    let done = false, apple;
+    const useLegacy = () => {
+      if (done) return;
+      done = true;
+      try { apple && apple.destroy(); } catch (e) { /* nic */ }
+      view.remove();
+      legacyMap(box, from, to);
+    };
+    const timer = setTimeout(useLegacy, 7000);
+    loadApple().then((mk) => {
+      if (done) return;
+      mk.addEventListener('error', useLegacy);
+      apple = new mk.Map(view, {
+        mapType: mk.Map.MapTypes.MutedStandard,
+        colorScheme: mk.Map.ColorSchemes.Light,
+        showsCompass: mk.FeatureVisibility.Hidden,
+        showsMapTypeControl: false,
+        showsUserLocationControl: false,
+        isRotationEnabled: false,
+        showsZoomControl: true,
+      });
+      try { apple.pointOfInterestFilter = mk.PointOfInterestFilter.excludingAll; } catch (e) { /* starší verze */ }
+      const dot = (cls, p) => new mk.Annotation(new mk.Coordinate(p.lat, p.lng), () => { const n = pin(cls); n.style.transform = 'translateY(9px)'; return n; }, { calloutEnabled: false, selectable: false });
+      const items = [dot('from', from), dot('to', to)];
+      apple.showItems(items, { animate: false, padding: new mk.Padding(50, 50, 50, 50) });
+      apple.addEventListener('region-change-end', () => { if (!done) { done = true; clearTimeout(timer); } }, { once: true });
+    }).catch(useLegacy);
     return box;
   };
 })();
