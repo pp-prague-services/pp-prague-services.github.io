@@ -299,5 +299,9 @@ html,body{overscroll-behavior-y:none}
 .dotmap img{filter:grayscale(1) contrast(.85) brightness(1.1)}
 
 .phone{display:flex;gap:8px;margin-top:4px}
-.phone .cc{flex:0 0 auto;width:9.5rem;max-width:45%;text-overflow:ellipsis}
+.phone .cc-wrap{position:relative;flex:0 0 8.2rem;min-height:52px;background:#fff;border:1px solid #c6bebb}
+.phone .cc-show{position:absolute;inset:0;display:flex;align-items:center;padding:0 30px 0 14px;font:400 16px var(--sans);color:var(--text);pointer-events:none;white-space:nowrap}
+.phone .cc-wrap::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--text);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.phone .cc{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}
+.phone .cc-wrap:focus-within{outline:2px solid var(--bordo,#7d0f31);outline-offset:1px}
 .phone .num{flex:1 1 auto;min-width:0;margin-top:0}
