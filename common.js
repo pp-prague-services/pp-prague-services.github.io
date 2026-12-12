@@ -34,6 +34,7 @@
     (d.altQuotes || []).forEach((q, i) => lines.push(`Orientační cena (alternativní termín ${term(d.terms[i + 1])}): ${q?.price != null ? formatPrice(q.price) : 'prosím o individuální nabídku'}`));
     if (d.quote?.deposit != null) lines.push(`Záloha ${d.quote.depositPercent} % po potvrzení: ${formatPrice(d.quote.deposit)}`);
     if (d.note) lines.push(`Poznámka: ${d.note}`);
+    lines.push('Beru na vědomí, že jde o nezávaznou poptávku. Souhlasím s podmínkami a seznámil(a) jsem se se zpracováním údajů: ano.');
     return lines.join('\n');
   }
 
@@ -144,4 +145,46 @@
     try { history.replaceState(null, '', a.dataset.view === 'b' ? '#bodyguard' : location.pathname); } catch (err) {}
   }));
   if (location.hash === '#bodyguard') go('b', true);
+})();
+
+// Telefonní číslo s výběrem předvolby (vlajka a předvolba). Původní pole zůstává skryté a drží celé číslo ve tvaru +420123456789.
+(() => {
+  const COUNTRIES = [
+    ['🇨🇿', 'Česko', '420'], ['🇸🇰', 'Slovensko', '421'], ['🇩🇪', 'Německo', '49'], ['🇦🇹', 'Rakousko', '43'], ['🇵🇱', 'Polsko', '48'],
+    ['🇭🇺', 'Maďarsko', '36'], ['🇬🇧', 'Velká Británie', '44'], ['🇮🇪', 'Irsko', '353'], ['🇫🇷', 'Francie', '33'], ['🇮🇹', 'Itálie', '39'],
+    ['🇪🇸', 'Španělsko', '34'], ['🇳🇱', 'Nizozemsko', '31'], ['🇧🇪', 'Belgie', '32'], ['🇨🇭', 'Švýcarsko', '41'], ['🇺🇦', 'Ukrajina', '380'],
+    ['🇺🇸', 'USA', '1'], ['🇨🇦', 'Kanada', '1'], ['🇦🇪', 'Spojené arabské emiráty', '971'], ['🇮🇱', 'Izrael', '972'], ['🇹🇷', 'Turecko', '90'],
+  ];
+  document.querySelectorAll('input[name="phone"]').forEach((full) => {
+    const label = full.closest('label');
+    if (!label || full.dataset.cc) return;
+    full.dataset.cc = '1';
+    full.type = 'hidden';
+    const select = document.createElement('select');
+    select.className = 'cc';
+    select.setAttribute('aria-label', 'Předvolba');
+    COUNTRIES.forEach(([flag, name, code], i) => select.append(Object.assign(new Option(`${flag} +${code}`, code, i === 0, i === 0), { title: name })));
+    const num = document.createElement('input');
+    num.type = 'tel';
+    num.className = 'num';
+    num.maxLength = 20;
+    num.autocomplete = 'tel';
+    num.placeholder = '123 456 789';
+    num.setAttribute('aria-label', 'Telefonní číslo');
+    const sync = () => {
+      const raw = num.value.trim();
+      const digits = raw.replace(/\D/g, '');
+      // číslo zadané rovnou s mezinárodní předvolbou (+49… nebo 0049…) se bere, jak je
+      if (/^(\+|00)/.test(raw)) full.value = digits ? `+${digits.replace(/^00/, '')}` : '';
+      else full.value = digits ? `+${select.value}${digits.replace(/^0+/, '')}` : '';
+    };
+    num.addEventListener('input', sync);
+    select.addEventListener('change', sync);
+    const group = document.createElement('span');
+    group.className = 'phone';
+    group.append(select, num);
+    label.append(group);
+    const form = full.form;
+    if (form) form.addEventListener('reset', () => setTimeout(() => { num.value = ''; full.value = ''; }, 0));
+  });
 })();

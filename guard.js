@@ -34,6 +34,7 @@
     if (v('where')) lines.push(`Kde: ${v('where')}`);
     lines.push(`Počet osob: ${v('people')}`, `Jméno: ${v('name')}`, `Telefon: ${phone}`);
     if (v('note')) lines.push(`Poznámka: ${v('note')}`);
+    lines.push('Beru na vědomí, že jde o nezávaznou poptávku. Souhlasím s podmínkami a seznámil(a) jsem se se zpracováním údajů: ano.');
     const message = lines.join('\n');
     const number = String(S.whatsappNumber || '').replace(/\D/g, '');
     const copy = el('button', { type: 'button', className: 'btn ghost small', textContent: 'Zkopírovat zprávu' });
