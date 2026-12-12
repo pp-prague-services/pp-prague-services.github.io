@@ -135,17 +135,18 @@
     const view = document.createElement('div');
     view.className = 'dotmap-view';
     box.append(view);
-    let done = false, apple;
+    let fellBack = false, ready = false, apple;
     const useLegacy = () => {
-      if (done) return;
-      done = true;
+      if (fellBack) return;
+      fellBack = true;
       try { apple && apple.destroy(); } catch (e) { /* nic */ }
       view.remove();
       legacyMap(box, from, to);
     };
-    const timer = setTimeout(useLegacy, 15000);
+    // záložní mapa nastoupí jen když se mapa Apple vůbec nespustí nebo ohlásí chybu, ne když se jen pomalu kreslí
+    const timer = setTimeout(() => { if (!ready) useLegacy(); }, 20000);
     loadApple().then((mk) => {
-      if (done) return;
+      if (fellBack) return;
       mk.addEventListener('error', useLegacy);
       apple = new mk.Map(view, {
         mapType: mk.Map.MapTypes.MutedStandard,
@@ -156,11 +157,11 @@
         isRotationEnabled: false,
         showsZoomControl: true,
       });
+      ready = true; clearTimeout(timer);
       try { apple.pointOfInterestFilter = mk.PointOfInterestFilter.excludingAll; } catch (e) { /* starší verze */ }
       const dot = (cls, p) => new mk.Annotation(new mk.Coordinate(p.lat, p.lng), () => { const n = pin(cls); n.style.transform = 'translateY(9px)'; return n; }, { calloutEnabled: false, selectable: false });
       const items = [dot('from', from), dot('to', to)];
       apple.showItems(items, { animate: false, padding: new mk.Padding(50, 50, 50, 50) });
-      apple.addEventListener('region-change-end', () => { if (!done) { done = true; clearTimeout(timer); } }, { once: true });
     }).catch(useLegacy);
     return box;
   };
