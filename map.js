@@ -35,14 +35,16 @@
     }
     const left = (a[0] + b[0] - W) / 2, top = (a[1] + b[1] - H) / 2;
     const place = (n, x, y) => { n.style.left = `${x / W * 100}%`; n.style.top = `${y / H * 100}%`; box.append(n); return n; };
-    for (let x = Math.floor(left / TILE); x * TILE < left + W; x++) {
-      for (let y = Math.floor(top / TILE); y * TILE < top + H; y++) {
+    // ostřejší obraz: dlaždice o stupeň podrobnější, zobrazené v poloviční velikosti
+    const T = TILE / 2;
+    for (let x = Math.floor(left / T); x * T < left + W; x++) {
+      for (let y = Math.floor(top / T); y * T < top + H; y++) {
         const img = new Image();
         img.alt = '';
         img.referrerPolicy = 'strict-origin-when-cross-origin';
-        img.src = `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
-        img.style.width = `${TILE / W * 100}%`;
-        place(img, x * TILE - left, y * TILE - top);
+        img.src = `https://tile.openstreetmap.org/${z + 1}/${x}/${y}.png`;
+        img.style.width = `${T / W * 100}%`;
+        place(img, x * T - left, y * T - top);
       }
     }
     const dot = (cls, p) => { const n = pin(`${cls} flat`); return place(n, p[0] - left, p[1] - top); };
