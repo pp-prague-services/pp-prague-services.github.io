@@ -131,7 +131,7 @@
     }
     if (q.price != null && isAirport(q.pickup)) nodes.push(el('p', { className: 'note', textContent: 'Čekání na terminálu do 60 minut od dohodnutého času vyzvednutí je zdarma.' }));
     if (q.deposit != null) nodes.push(line(`Záloha ${q.depositPercent} %`, A.formatPrice(q.deposit)));
-    if (q.price != null && !repeat) nodes.push(el('p', { className: 'note', textContent: 'Cena již zahrnuje mýtné a dálniční známky. Je nezávazná a konečnou cenu Vám potvrdím před objednáním.' }));
+    if (q.price != null && !repeat) nodes.push(el('p', { className: 'note', textContent: (q.abroad ? 'Cena již zahrnuje mýtné a dálniční známky. ' : '') + 'Cena je nezávazná a konečnou cenu Vám potvrdím před objednáním.' }));
     return nodes;
   }
   const fetchQuote = async (pickup, destination, stop, express, date, time) =>
