@@ -4,6 +4,7 @@
 (() => {
   const LIB = 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl';
   const STYLE = 'https://tiles.openfreemap.org/styles/positron';
+  const USE_VECTOR = false;
   let loading;
   const loadLib = () => loading ||= new Promise((resolve, reject) => {
     if (window.maplibregl) return resolve(window.maplibregl);
@@ -55,8 +56,10 @@
     box.setAttribute('aria-label', 'Mapa: zelený bod je vyzvednutí, červený bod je cíl');
     const view = document.createElement('div');
     view.className = 'dotmap-view';
-    box.append(view);
     credit(box);
+    // Vektorová mapa se na některých zařízeních nevykreslila (prázdná plocha bez bodů), proto se používají přímo obrázkové dlaždice.
+    if (!USE_VECTOR) { raster(box, from, to); return box; }
+    box.append(view);
     let finished = false, map;
     const fallback = () => {
       if (finished) return;
