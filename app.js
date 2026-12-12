@@ -119,7 +119,7 @@
     if (q.price != null && d) {
       const rows = [['Jízda', d.ride]];
       if (d.returnDiscount) rows.push(['Sleva na zpáteční cestu', -d.returnDiscount]);
-      if (d.surcharge) rows.push([`Příplatek mimo Prahu (${d.surchargePercent} %)`, d.surcharge]);
+      if (d.surcharge) rows.push([`Dojezd mimo Prahu (${d.surchargePercent} %)`, d.surcharge]);
       if (d.waiting) rows.push(['Čekání mezi cestou tam a zpět', d.waiting]);
       if (d.express) rows.push(['Objednání do 24 hodin', d.express]);
       if (d.holiday) rows.push([`Státní svátek (+${d.holidayPercent} %)`, d.holiday]);
@@ -202,6 +202,7 @@
       terms: [readTerm(mainTerm), ...(hasAlt.checked ? [readTerm(altTerm)] : [])],
     };
     if (isAirport(d.pickup) || isAirport(d.destination)) { d.terminal = v('terminal'); }
+    d.pickupAirport = isAirport(d.pickup);
     return d;
   }
   function problem(d) {

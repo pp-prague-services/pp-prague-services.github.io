@@ -16,6 +16,26 @@
 
   function buildMessage(d) {
     const term = (t) => `${t.date} v ${t.time}`;
+    // z čeho se cena skládá (stejné řádky, jaké zákazník viděl na webu)
+    const rowsOf = (q) => {
+      const b = q?.breakdown;
+      if (!b) return [];
+      const r = [`Jízda: ${formatPrice(b.ride)}`];
+      if (b.returnDiscount) r.push(`Sleva na zpáteční cestu (−25 %): − ${formatPrice(b.returnDiscount)}`);
+      if (b.surcharge) r.push(`Dojezd mimo Prahu (${b.surchargePercent} %): + ${formatPrice(b.surcharge)}`);
+      if (b.waiting) r.push(`Čekání mezi cestou tam a zpět: + ${formatPrice(b.waiting)}`);
+      if (b.express) r.push(`Objednání do 24 hodin: + ${formatPrice(b.express)}`);
+      if (b.holiday) r.push(`Státní svátek (+${b.holidayPercent} %): + ${formatPrice(b.holiday)}`);
+      if (b.night) r.push(`Noční jízda (+${b.nightPercent} %): + ${formatPrice(b.night)}`);
+      return r.length > 1 ? r : [];
+    };
+    const priceBlock = (q) => {
+      const out = [`Orientační cena: ${q?.price != null ? formatPrice(q.price) : 'prosím o individuální nabídku'}`];
+      const rows = rowsOf(q);
+      if (rows.length) out.push('Z čeho se cena skládá:', ...rows.map((x) => `– ${x}`));
+      if (q?.deposit != null) out.push(`Záloha ${q.depositPercent} % po potvrzení: ${formatPrice(q.deposit)}`);
+      return out;
+    };
     const lines = [
       'Dobrý den, posílám nezávaznou poptávku jízdy.', '',
       `Jméno: ${d.name}`,
@@ -23,18 +43,21 @@
       `Vyzvednutí: ${d.pickup}`,
       `Cíl: ${d.destination}`,
       `Datum a čas: ${term(d.terms[0])}`,
-      ...d.terms.slice(1).map((t) => `Alternativní termín: ${term(t)}`),
       `Počet cestujících: ${d.passengers}`,
       `Zavazadla: ${d.bags}`,
       `Zpáteční cesta: ${!d.stop ? 'ne' : `ano, vyzvednutí ${d.stop.date} v ${d.stop.time}`}`,
     ];
     if (d.terminal) lines.push(`Terminál: ${d.terminal}`);
+    lines.push(`Čekání při vyzvednutí: ${d.pickupAirport ? 'na letišti do 60 minut od dohodnutého času zdarma (v ceně)' : 'do 15 minut zdarma, dále 100 Kč za každých započatých 15 minut'}`);
     if (d.express) lines.push('Objednávka individuálně do 24 hodin: ano');
-    lines.push(`Orientační cena: ${d.quote?.price != null ? formatPrice(d.quote.price) + (d.terms.length > 1 ? ' (pro hlavní termín)' : '') : 'prosím o individuální nabídku'}`);
-    (d.altQuotes || []).forEach((q, i) => lines.push(`Orientační cena (alternativní termín ${term(d.terms[i + 1])}): ${q?.price != null ? formatPrice(q.price) : 'prosím o individuální nabídku'}`));
-    if (d.quote?.deposit != null) lines.push(`Záloha ${d.quote.depositPercent} % po potvrzení: ${formatPrice(d.quote.deposit)}`);
-    if (d.note) lines.push(`Poznámka: ${d.note}`);
-    lines.push('Beru na vědomí, že jde o nezávaznou poptávku. Souhlasím s podmínkami a seznámil(a) jsem se se zpracováním údajů: ano.');
+    lines.push('', ...priceBlock(d.quote));
+    if (d.quote?.abroad) lines.push('Cesta mimo ČR: ano (cena zahrnuje mýtné a známky)');
+    if (d.note) lines.push('', `Poznámka: ${d.note}`);
+    lines.push('', 'Beru na vědomí, že jde o nezávaznou poptávku. Souhlasím s podmínkami a seznámil(a) jsem se se zpracováním údajů: ano.');
+    // alternativní termín je úplně dole a má vlastní výpočet
+    (d.altQuotes || []).forEach((q, i) => {
+      lines.push('', `Alternativní termín: ${term(d.terms[i + 1])}`, ...priceBlock(q));
+    });
     return lines.join('\n');
   }
 
