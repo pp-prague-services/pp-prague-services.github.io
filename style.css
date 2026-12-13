@@ -341,4 +341,4 @@ header.top .brand svg.mark{position:absolute;left:-.012em;top:.017em;height:.72e
 @media(max-width:760px){header.top{padding-top:calc(6px + env(safe-area-inset-top,0px))}}
 
 /* záhlaví: při posouvání dolů se spodní okraj zmenší (výška v rozložení zůstává, aby obsah neposkakoval) */
-@media(max-width:760px){header.top{transition:padding-bottom .3s ease,margin-bottom .3s ease}header.top.compact{padding-bottom:6px;margin-bottom:10px}}
+@media(max-width:760px){header.top{padding-bottom:6px;margin-bottom:10px}}

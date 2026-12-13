@@ -22,7 +22,7 @@
       if (!b) return [];
       const r = [`Jízda: ${formatPrice(b.ride)}`];
       if (b.returnDiscount) r.push(`Sleva na zpáteční cestu (−25 %): − ${formatPrice(b.returnDiscount)}`);
-      if (b.surcharge) r.push(`Dojezd mimo ${q?.abroad ? "ČR" : "Prahu"} (${b.surchargePercent} %): + ${formatPrice(b.surcharge)}`);
+      if (b.surchargePercent != null) r.push((((abroad, p) => abroad ? `Dojezd mimo ČR (${p} %)` : `Dojezd mimo Prahu (${p ? (p >= 20 ? "nad 25 km" : "15 až 25 km") + ", " : "do 15 km, "}${p} %)`)(q?.abroad, b.surchargePercent)) + `: + ${formatPrice(b.surcharge || 0)}`);
       if (b.waiting) r.push(`Čekání mezi cestou tam a zpět: + ${formatPrice(b.waiting)}`);
       if (b.express) r.push(`Objednání do 24 hodin: + ${formatPrice(b.express)}`);
       if (b.holiday) r.push(`Státní svátek (+${b.holidayPercent} %): + ${formatPrice(b.holiday)}`);
@@ -459,22 +459,28 @@
   });
 })();
 
-// Obnovení stránky tažením dolů na jejím začátku: ukazatel z 8 čárek ve vínové barvě nad stránkou,
-// stránka se nehýbe (jen na dotykových zařízeních)
+// Obnovení stránky tažením dolů na jejím začátku: stránka se posune dolů a v uvolněném místě nad záhlavím
+// se objeví ukazatel z 8 čárek ve vínové barvě, které se postupně vybarvují (jen na dotykových zařízeních)
 (() => {
   if (!('ontouchstart' in window)) return;
-  const TH = 64, MAX = 120, N = 8;
+  const TH = 70, MAX = 130, N = 8, HOLD = 56;
+  const body = document.body;
   const box = document.createElement('div');
   box.setAttribute('aria-hidden', 'true');
-  box.style.cssText = 'position:fixed;left:50%;width:28px;height:28px;margin-left:-14px;z-index:60;pointer-events:none;opacity:0;transition:opacity .15s';
+  box.style.cssText = 'position:fixed;left:50%;top:0;width:26px;height:26px;margin-left:-13px;z-index:1;pointer-events:none;opacity:0';
   let ticks = '';
-  for (let i = 0; i < N; i++) ticks += `<line x1="14" y1="2" x2="14" y2="8" stroke="#7d0f31" stroke-width="2.2" stroke-linecap="round" transform="rotate(${i * 360 / N} 14 14)" opacity=".18"/>`;
-  box.innerHTML = `<svg viewBox="0 0 28 28" width="28" height="28">${ticks}</svg>`;
+  for (let i = 0; i < N; i++) ticks += `<line x1="13" y1="2" x2="13" y2="8" stroke="#7d0f31" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i * 360 / N} 13 13)" opacity=".16"/>`;
+  box.innerHTML = `<svg viewBox="0 0 26 26" width="26" height="26">${ticks}</svg>`;
   document.documentElement.appendChild(box);
   const lines = [...box.querySelectorAll('line')];
-  let startY = 0, armed = false, dist = 0, loading = false;
-  const paint = (p) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(p * N) ? '1' : '.18'));
-  const place = () => { const h = document.querySelector('header.top'); box.style.top = ((h ? h.getBoundingClientRect().bottom : 0) + 10) + 'px'; };
+  let startY = 0, armed = false, dist = 0, loading = false, spin = 0;
+  const paint = (p) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(p * N) ? '1' : '.16'));
+  const move = (d, animate) => {
+    body.style.transition = animate ? 'transform .25s ease' : 'none';
+    body.style.transform = d ? `translateY(${d}px)` : '';
+    box.style.top = Math.max(0, d / 2 - 13) + 'px';
+    box.style.opacity = String(Math.min(1, d / (TH * 0.6)));
+  };
   const blocked = (t) => t.closest && t.closest('.dotmap,#map,.mapcard,dialog,input,textarea,select,.wheels,#intro,nav.open,[data-no-ptr]');
   document.addEventListener('touchstart', (e) => {
     armed = !loading && e.touches.length === 1 && window.scrollY <= 0 && !document.querySelector('dialog[open]') && !blocked(e.target);
@@ -483,11 +489,10 @@
   document.addEventListener('touchmove', (e) => {
     if (!armed) return;
     const dy = e.touches[0].clientY - startY;
-    if (dy <= 0 || window.scrollY > 0) { dist = 0; box.style.opacity = '0'; return; }
+    if (dy <= 0 || window.scrollY > 0) { if (dist) { move(0, true); paint(0); } dist = 0; return; }
     if (e.cancelable) e.preventDefault();
     dist = Math.min(MAX, dy * 0.5);
-    place();
-    box.style.opacity = String(Math.min(1, dist / 24));
+    move(dist, false);
     paint(Math.min(1, dist / TH));
   }, { passive: false });
   const end = () => {
@@ -495,28 +500,12 @@
     armed = false;
     if (dist >= TH) {
       loading = true;
-      let k = 0;
-      setInterval(() => { k = (k + 1) % N; lines.forEach((l, i) => l.setAttribute('opacity', String(0.18 + 0.82 * (((i - k + N) % N) / N)))); }, 80);
-      setTimeout(() => location.reload(), 350);
-    } else { box.style.opacity = '0'; paint(0); }
+      move(HOLD, true);
+      setInterval(() => { spin = (spin + 1) % N; lines.forEach((l, i) => l.setAttribute('opacity', String(0.16 + 0.84 * (((i - spin + N) % N) / N)))); }, 90);
+      setTimeout(() => location.reload(), 450);
+    } else if (dist) { move(0, true); paint(0); }
     dist = 0;
   };
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', end, { passive: true });
-})();
-
-// Záhlaví se při posouvání dolů o kousek zmenší, při posunu zpět nahoru se vrátí
-(() => {
-  const header = document.querySelector('header.top');
-  if (!header) return;
-  let last = window.scrollY, ticking = false;
-  const update = () => {
-    ticking = false;
-    const y = window.scrollY, d = y - last;
-    if (y <= 8) header.classList.remove('compact');
-    else if (d > 4 && y > 40) header.classList.add('compact');
-    else if (d < -4) header.classList.remove('compact');
-    if (Math.abs(d) > 4 || y <= 8) last = y;
-  };
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
 })();
