@@ -329,3 +329,6 @@ html,body{overscroll-behavior-y:none}
 
 /* spodní lišta průsvitná jako horní; tlačítka zůstávají plná */
 @media(max-width:760px){.bar{background:rgba(251,250,248,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-top-color:rgba(221,214,210,.7)}}
+
+/* logo PP s průhlednou mezerou mezi písmeny (bez světlého obrysu) */
+header.top .brand svg.mark{position:absolute;left:-.012em;top:.017em;height:.72em;width:auto;display:block;overflow:visible;pointer-events:none;-webkit-user-select:none;user-select:none}
