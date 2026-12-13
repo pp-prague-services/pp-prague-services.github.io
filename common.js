@@ -459,23 +459,23 @@
   });
 })();
 
-// Obnovení stránky tažením dolů na jejím začátku: červený točící se ukazatel (jen na dotykových zařízeních)
+// Obnovení stránky tažením dolů na jejím začátku: ukazatel z 12 čárek ve vínové barvě nad stránkou,
+// stránka se nehýbe (jen na dotykových zařízeních)
 (() => {
   if (!('ontouchstart' in window)) return;
   const TH = 64, MAX = 120, N = 12;
   const box = document.createElement('div');
   box.setAttribute('aria-hidden', 'true');
-  box.style.cssText = 'position:fixed;left:50%;top:0;width:34px;height:34px;margin-left:-17px;z-index:30;pointer-events:none;opacity:0;transform:translateY(0)';
+  box.style.cssText = 'position:fixed;left:50%;width:28px;height:28px;margin-left:-14px;z-index:60;pointer-events:none;opacity:0;transition:opacity .15s';
   let ticks = '';
-  for (let i = 0; i < N; i++) ticks += `<line x1="17" y1="3.5" x2="17" y2="10" stroke="#7d0f31" stroke-width="2.6" stroke-linecap="round" transform="rotate(${i * 30} 17 17)" opacity=".18"/>`;
-  box.innerHTML = `<svg viewBox="0 0 34 34" width="34" height="34">${ticks}</svg>`;
-  document.body.appendChild(box);
+  for (let i = 0; i < N; i++) ticks += `<line x1="14" y1="2" x2="14" y2="8" stroke="#7d0f31" stroke-width="2.2" stroke-linecap="round" transform="rotate(${i * 360 / N} 14 14)" opacity=".18"/>`;
+  box.innerHTML = `<svg viewBox="0 0 28 28" width="28" height="28">${ticks}</svg>`;
+  document.documentElement.appendChild(box);
   const lines = [...box.querySelectorAll('line')];
-  let startY = 0, armed = false, dist = 0, loading = false, spin = 0, timer;
-  const topOffset = () => { const h = document.querySelector('header.top'); return (h ? h.getBoundingClientRect().bottom : 0) + 12; };
-  const paint = (progress) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(progress * N) ? '1' : '.18'));
+  let startY = 0, armed = false, dist = 0, loading = false;
+  const paint = (p) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(p * N) ? '1' : '.18'));
+  const place = () => { const h = document.querySelector('header.top'); box.style.top = ((h ? h.getBoundingClientRect().bottom : 0) + 10) + 'px'; };
   const blocked = (t) => t.closest && t.closest('.dotmap,#map,.mapcard,dialog,input,textarea,select,.wheels,#intro,nav.open,[data-no-ptr]');
-  const reset = () => { box.style.transition = 'opacity .2s'; box.style.opacity = '0'; paint(0); };
   document.addEventListener('touchstart', (e) => {
     armed = !loading && e.touches.length === 1 && window.scrollY <= 0 && !document.querySelector('dialog[open]') && !blocked(e.target);
     if (armed) { startY = e.touches[0].clientY; dist = 0; }
@@ -483,12 +483,11 @@
   document.addEventListener('touchmove', (e) => {
     if (!armed) return;
     const dy = e.touches[0].clientY - startY;
-    if (dy <= 0 || window.scrollY > 0) { if (dist) reset(); armed = dist > 0 ? false : armed; dist = 0; return; }
+    if (dy <= 0 || window.scrollY > 0) { dist = 0; box.style.opacity = '0'; return; }
     if (e.cancelable) e.preventDefault();
     dist = Math.min(MAX, dy * 0.5);
-    box.style.transition = 'none';
-    box.style.top = (topOffset() + dist * 0.4) + 'px';
-    box.style.opacity = String(Math.min(1, dist / TH));
+    place();
+    box.style.opacity = String(Math.min(1, dist / 24));
     paint(Math.min(1, dist / TH));
   }, { passive: false });
   const end = () => {
@@ -496,14 +495,28 @@
     armed = false;
     if (dist >= TH) {
       loading = true;
-      box.style.transition = 'none';
-      box.style.opacity = '1';
-      box.style.top = topOffset() + 'px';
-      timer = setInterval(() => { spin = (spin + 1) % N; lines.forEach((l, i) => l.setAttribute('opacity', String(0.18 + 0.82 * (((i - spin + N) % N) / N)))); }, 80);
+      let k = 0;
+      setInterval(() => { k = (k + 1) % N; lines.forEach((l, i) => l.setAttribute('opacity', String(0.18 + 0.82 * (((i - k + N) % N) / N)))); }, 80);
       setTimeout(() => location.reload(), 350);
-    } else if (dist) reset();
+    } else { box.style.opacity = '0'; paint(0); }
     dist = 0;
   };
   document.addEventListener('touchend', end, { passive: true });
   document.addEventListener('touchcancel', end, { passive: true });
+})();
+
+// Záhlaví se při posouvání dolů o kousek zmenší, při posunu zpět nahoru se vrátí
+(() => {
+  const header = document.querySelector('header.top');
+  if (!header) return;
+  let last = window.scrollY, ticking = false;
+  const update = () => {
+    ticking = false;
+    const y = window.scrollY, d = y - last;
+    if (y <= 8) header.classList.remove('compact');
+    else if (d > 4 && y > 40) header.classList.add('compact');
+    else if (d < -4) header.classList.remove('compact');
+    if (Math.abs(d) > 4 || y <= 8) last = y;
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
 })();

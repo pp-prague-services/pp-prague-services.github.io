@@ -13,12 +13,13 @@
   <meta property="og:title" content="Soukromé jízdy">
   <meta property="og:description" content="Jedna řidička, jeden vůz. Jízdy na předchozí objednávku z Prahy po ČR i do sousedních zemí.">
   <meta property="og:url" content="https://pp-prague-services.github.io/">
-  <script>try{history.scrollRestoration="manual"}catch(e){}window.addEventListener("pageshow",function(){window.scrollTo(0,0)});</script>
+  <style>html.boot body{opacity:0}body{transition:opacity .35s ease}</style>
+  <script>try{history.scrollRestoration="manual"}catch(e){}var d=document.documentElement;d.classList.add("boot");function top0(){window.scrollTo(0,0)}function ready(){top0();setTimeout(top0,120);setTimeout(top0,400);requestAnimationFrame(function(){d.classList.remove("boot")})}window.addEventListener("pageshow",top0);window.addEventListener("load",ready);setTimeout(function(){top0();d.classList.remove("boot")},1500);</script>
   <link rel="icon" href="favicon-32.png?v=5" sizes="32x32" type="image/png">
   <link rel="icon" href="favicon.svg?v=5" type="image/svg+xml">
   <link rel="shortcut icon" href="favicon.ico?v=5">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
-  <link rel="stylesheet" href="style.css?v=19">
+  <link rel="stylesheet" href="style.css?v=20">
   <link rel="stylesheet" href="intro.css?v=2">
   <script src="intro.js"></script>
   <script type="application/ld+json">
@@ -253,7 +254,7 @@
 </dialog>
 
 <script src="site-config.js"></script>
-<script src="common.js?v=10"></script>
+<script src="common.js?v=12"></script>
 <script src="guard.js?v=5"></script>
 <script src="wheel.js?v=4"></script>
 <script src="map.js?v=10"></script>
