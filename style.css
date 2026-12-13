@@ -323,3 +323,9 @@ html,body{overscroll-behavior-y:none}
 #kontakty,#b-kontakty{padding-bottom:16px}
 @media(max-width:760px){#kontakty,#b-kontakty{padding-bottom:12px}footer{padding-top:28px;padding-bottom:calc(97px + env(safe-area-inset-bottom,0px))}}
 .steps li{border-top-color:#d8d0cc}
+
+/* spodní lišta: vlastní grafická vrstva, aby neposkakovala při posunu a změně lišty Safari */
+@media(max-width:760px){.bar{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden;contain:layout paint}}
+
+/* spodní lišta průsvitná jako horní; tlačítka zůstávají plná */
+@media(max-width:760px){.bar{background:rgba(251,250,248,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-top-color:rgba(221,214,210,.7)}}
