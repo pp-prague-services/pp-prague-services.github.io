@@ -98,3 +98,26 @@
     input.addEventListener('focus', () => clearTimeout(timer));
   });
 })();
+
+// Prohození místa vyzvednutí a cíle jedním klepnutím
+(() => {
+  const dest = document.querySelector('#calc [name=destination]');
+  const pick = document.querySelector('#calc [name=pickup]');
+  if (!dest || !pick) return;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'swap';
+  btn.textContent = '⇅ Prohodit adresy';
+  btn.setAttribute('aria-label', 'Prohodit místo vyzvednutí a cílovou adresu');
+  const after = dest.closest('label').nextElementSibling;
+  (after && after.classList.contains('suggest') ? after : dest.closest('label')).after(btn);
+  btn.addEventListener('click', () => {
+    const a = pick.value, b = dest.value;
+    pick.value = b; dest.value = a;
+    pick.dataset.typed = b; dest.dataset.typed = a;
+    [pick, dest].forEach((el) => {
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+})();

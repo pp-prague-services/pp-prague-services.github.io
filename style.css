@@ -316,3 +316,5 @@ html,body{overscroll-behavior-y:none}
 
 /* horní lišta: průsvitná jako lišta Safari, bez poskakování při posunu */
 .top{background:rgba(251,250,248,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom-color:rgba(221,214,210,.7);-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform}
+
+.swap{display:block;margin:-6px 0 14px;padding:6px 0;border:0;background:none;color:var(--wine);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;min-height:36px}
