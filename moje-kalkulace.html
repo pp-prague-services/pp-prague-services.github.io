@@ -3,47 +3,167 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Kontrola kalkulace</title>
-  <link rel="stylesheet" href="style.css">
+  <title>Moje kalkulace</title>
+  <link rel="stylesheet" href="style.css?v=12">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#fbfaf8">
+  <style>
+    .k label{display:block;margin:0 0 14px}
+    .k input,.k textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);background:#fff;border-radius:6px}
+    .k textarea{min-height:140px}
+    .k .two2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .k .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .k label.chk{display:flex;flex-direction:row;gap:10px;align-items:center;justify-content:flex-start;text-align:left}.k label.chk input{width:auto;margin:0}
+    #vys{margin-top:28px}
+    #vys table{width:100%;border-collapse:collapse}
+    #vys td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+    #vys td:last-child{text-align:right;white-space:nowrap}
+    #vys .tot td{font-weight:700;border-bottom:2px solid var(--text)}
+    .intern{margin-top:18px;padding:12px;background:var(--tint);font-size:.85rem}
+    .err{color:#a00;margin-top:10px}
+    @media print{body>*:not(main),.k,.noprint,.bar,header{display:none!important}main{padding:0!important}#vys{margin:0}.intern{display:none!important}}
+  </style>
 </head>
 <body>
 <main class="wrap narrow page">
-  <h1>Kontrola kalkulace</h1>
-  <p class="muted">Jen pro majitelku. Bez hesla (OWNER_TOKEN) server detail nevydá. Heslo se nikam neukládá.</p>
-  <form class="panel" id="owner">
+  <h1>Moje kalkulace</h1>
+  <p class="muted noprint">Jen pro majitelku. Heslo (OWNER_TOKEN) se nikam neukládá a bez něj server nic nevydá.</p>
+  <form class="k panel" id="f" autocomplete="off">
     <label>Heslo<input name="token" type="password" required autocomplete="current-password"></label>
+    <label>Vložte zprávu z WhatsAppu
+      <textarea id="msg" placeholder="Sem vložte celou poptávku od zákazníka"></textarea></label>
+    <div class="btns"><button type="button" class="btn" id="read">Načíst z textu</button></div>
+    <hr style="margin:22px 0;border:0;border-top:1px solid var(--line)">
+    <label>Jméno zákazníka<input name="name"></label>
     <label>Místo vyzvednutí<input name="pickup" required></label>
-    <label>Cílová adresa<input name="destination" required></label>
-    <label>Typ<select name="stop"><option value="">Jen tam</option><option value="15">Zpáteční, 15 minut</option><option value="30">Zpáteční, 30 minut</option><option value="45">Zpáteční, 45 minut</option><option value="60">Zpáteční, 60 minut</option><option value="180">Zpáteční, 3 hodiny</option><option value="360">Zpáteční, 6 hodin</option><option value="720">Zpáteční, 12 hodin</option><option value="1440">Zpáteční, 24 hodin</option><option value="2880">Zpáteční, 48 hodin</option></select></label>
-    <button class="btn gold">Spočítat</button>
-    <div class="result" hidden><pre></pre></div>
+    <label>Cíl<input name="dest" required></label>
+    <div class="two2">
+      <label>Datum (DD.MM.RRRR)<input name="date" inputmode="numeric" placeholder="15.12.2026" required></label>
+      <label>Čas (HH:MM)<input name="time" inputmode="numeric" placeholder="14:30" required></label>
+    </div>
+    <label class="chk"><input type="checkbox" name="ret"> Zpáteční jízda</label>
+    <div class="two2" id="retrow" hidden>
+      <label>Zpět – datum<input name="rdate" inputmode="numeric" placeholder="15.12.2026"></label>
+      <label>Zpět – čas<input name="rtime" inputmode="numeric" placeholder="18:00"></label>
+    </div>
+    <label class="chk"><input type="checkbox" name="express"> Objednávka do 24 hodin (expres)</label>
+    <div class="btns"><button class="btn gold" id="go">Spočítat</button></div>
+    <div class="err" id="err" hidden></div>
   </form>
+
+  <div id="vys" hidden>
+    <h2 style="font-size:1.3rem;margin-bottom:12px">Kalkulace jízdy</h2>
+    <table id="tab"></table>
+    <p id="lhuty" style="margin-top:16px"></p>
+    <div class="intern noprint" id="intern"></div>
+    <div class="btns noprint">
+      <button class="btn gold" id="pdf" type="button">Uložit jako PDF</button>
+      <button class="btn" id="txt" type="button">Stáhnout textový soubor</button>
+    </div>
+    <p class="muted noprint" style="font-size:.82rem">PDF: v okně tisku zvolte Uložit jako PDF (na iPhonu Sdílet → Uložit do Souborů). Interní údaje (přistavení) se do PDF ani do souboru nedávají.</p>
+  </div>
 </main>
 <script src="site-config.js"></script>
 <script src="common.js"></script>
 <script>
-  const f = document.getElementById('owner');
-  f.onsubmit = async (e) => {
-    e.preventDefault();
-    const el = f.elements;
-    let text;
-    try {
-      const r = await window.App.api('/api/owner/quote',
-        window.App.tripBody(el.pickup.value, el.destination.value, el.stop.value),
-        { Authorization: 'Bearer ' + el.token.value });
-      const d = r.detail;
-      text = d ? [`Vyzvednutí: ${r.pickup}`, `Cíl: ${r.destination}`, `Přistavení: ${d.approachKm} km`, `Jízda zákazníka: ${d.rideKm} km`,
-        `Čekání: ${d.waitingCzk} Kč`,
-        `Vypočtená cena: ${d.calculatedPrice} Kč`, `Zákazník vidí: ${r.price == null ? 'individuální nabídka – ' + r.reason : r.price + ' Kč'}`].join('\n')
-        : r.reason;
-    } catch (err) { text = err.message; }
-    f.querySelector('pre').textContent = text;
-    f.querySelector('.result').hidden = false;
+(() => {
+  const A = window.App, f = document.getElementById('f'), el = f.elements, $ = (i) => document.getElementById(i);
+  const Kc = (n) => A.formatPrice(n);
+  const fmt = (d) => `${A.formatDate(d)} v ${A.pad(d.getHours())}:${A.pad(d.getMinutes())}`;
+  let last = null;
+
+  el.ret.onchange = () => { $('retrow').hidden = !el.ret.checked; };
+
+  // Načtení z textu zprávy (stejné popisky, jaké zprávu sestavuje web)
+  $('read').onclick = () => {
+    const t = $('msg').value.replace(/\r/g, '');
+    const get = (label) => { const m = t.match(new RegExp('^' + label + ':\\s*(.+)$', 'mi')); return m ? m[1].trim() : ''; };
+    el.name.value = get('Jméno');
+    el.pickup.value = get('Vyzvednutí');
+    el.dest.value = get('Cíl');
+    const dt = get('Datum a čas').match(/(\d{1,2}\.\d{1,2}\.\d{4})\s*v\s*(\d{1,2}:\d{2})/);
+    if (dt) { el.date.value = dt[1]; el.time.value = dt[2]; }
+    const r = get('Zpáteční cesta');
+    const rm = r.match(/(\d{1,2}\.\d{1,2}\.\d{4})\s*v\s*(\d{1,2}:\d{2})/);
+    el.ret.checked = /^ano/i.test(r) && !!rm;
+    $('retrow').hidden = !el.ret.checked;
+    if (rm) { el.rdate.value = rm[1]; el.rtime.value = rm[2]; }
+    el.express.checked = /do 24 hodin:\s*ano/i.test(t);
+    const miss = [];
+    if (!el.pickup.value) miss.push('vyzvednutí'); if (!el.dest.value) miss.push('cíl'); if (!dt) miss.push('datum a čas');
+    show(miss.length ? 'Nepodařilo se načíst: ' + miss.join(', ') + '. Doplňte ručně.' : 'Údaje načteny. Zkontrolujte je níže a klepněte na Spočítat.', !miss.length);
   };
+
+  const show = (text, ok) => { const e = $('err'); e.hidden = !text; e.textContent = text || ''; e.style.color = ok ? '#2a6a2a' : '#a00'; };
+
+  f.onsubmit = async (ev) => {
+    ev.preventDefault(); show('');
+    $('go').disabled = true;
+    try {
+      const stop = el.ret.checked ? { date: el.rdate.value.trim(), time: el.rtime.value.trim() } : null;
+      if (stop && !(stop.date && stop.time)) throw new Error('U zpáteční jízdy vyplňte datum i čas.');
+      const body = A.tripBody(el.pickup.value.trim(), el.dest.value.trim(), stop, el.express.checked, el.date.value.trim(), el.time.value.trim());
+      const q = await A.api('/api/owner/quote', body, { Authorization: 'Bearer ' + el.token.value });
+      render(q);
+    } catch (e) { show(e.message); $('vys').hidden = true; }
+    $('go').disabled = false;
+  };
+
+  function render(q) {
+    const rows = [];
+    const tri = (a, b) => rows.push(`<tr><td>${a}</td><td>${b}</td></tr>`);
+    const text = [];
+    const line = (a, b) => { tri(a, b); text.push(b ? `${a}: ${b}` : a); };
+    if (el.name.value.trim()) line('Zákazník', el.name.value.trim());
+    line('Vyzvednutí', q.pickup || el.pickup.value);
+    line('Cíl', q.destination || el.dest.value);
+    line('Termín', `${el.date.value} v ${el.time.value}`);
+    if (el.ret.checked) line('Zpáteční jízda – vyzvednutí', `${el.rdate.value} v ${el.rtime.value}`);
+    if (q.price == null) {
+      tri('<b>Cena</b>', 'individuální nabídka'); text.push('Cena: individuální nabídka');
+      if (q.reason) { tri('Důvod', q.reason); text.push('Důvod: ' + q.reason); }
+      $('tab').innerHTML = rows.join(''); $('lhuty').textContent = ''; $('intern').textContent = '';
+      $('vys').hidden = false; last = text.join('\n'); return;
+    }
+    const b = q.breakdown || {};
+    if (b.ride) line('Jízda', Kc(b.ride));
+    if (b.returnDiscount) line('Sleva na zpáteční cestu (−25 %)', '− ' + Kc(b.returnDiscount));
+    if (b.surchargePercent != null) line((((abroad, p) => abroad ? `Dojezd mimo ČR (${p} %)` : `Dojezd mimo Prahu (${p ? (p >= 20 ? "nad 25 km" : "15 až 25 km") + ", " : "do 15 km, "}${p} %)`)(q.abroad, b.surchargePercent)), '+ ' + Kc(b.surcharge || 0));
+    if (b.waiting) line('Čekání mezi cestou tam a zpět', '+ ' + Kc(b.waiting));
+    if (b.express) line('Objednání do 24 hodin', '+ ' + Kc(b.express));
+    if (b.holiday) line(`Státní svátek (+${b.holidayPercent} %)`, '+ ' + Kc(b.holiday));
+    if (b.night) line(`Noční jízda (+${b.nightPercent} %)`, '+ ' + Kc(b.night));
+    if (q.abroad) line('Cesta mimo ČR', 'cena zahrnuje mýtné a známky');
+    rows.push(`<tr class="tot"><td>Celková cena</td><td>${Kc(q.price)}</td></tr>`); text.push('Celková cena: ' + Kc(q.price));
+
+    // Platební lhůty podle dohodnutých pravidel
+    const ride = A.parseDateTime(el.date.value.trim(), el.time.value.trim());
+    const hours = (ride - new Date()) / 36e5;
+    const dep = q.deposit, rest = q.price - dep;
+    let l;
+    if (hours < 48) {
+      l = `Do jízdy zbývá méně než 48 hodin: celá cena ${Kc(q.price)} se platí hned po potvrzení. Termín je rezervován až po přijetí platby.`;
+    } else {
+      const due = new Date(ride.getTime() - 24 * 36e5);
+      l = `Záloha ${q.depositPercent} %: ${Kc(dep)} do 24 hodin od potvrzení. Doplatek ${Kc(rest)} nejpozději ${fmt(due)} (24 hodin před jízdou). Termín je rezervován až po přijetí zálohy.`;
+    }
+    $('lhuty').textContent = l; text.push('', l);
+    $('tab').innerHTML = rows.join('');
+    const d = q.detail;
+    $('intern').innerHTML = d ? `<b>Jen pro Vás (do PDF se nedává):</b><br>Přistavení: ${d.approachKm} km<br>Jízda zákazníka: ${d.rideKm} km<br>Čekání: ${Kc(d.waitingCzk)}<br>Vypočtená cena: ${Kc(d.calculatedPrice)}` : '';
+    $('vys').hidden = false; last = text.join('\n');
+  }
+
+  $('pdf').onclick = () => window.print();
+  $('txt').onclick = () => {
+    if (!last) return;
+    const nm = (el.name.value.trim() || 'jizda').normalize('NFD').replace(/[^\w ]+/g, '').replace(/\s+/g, '-');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([last + '\n'], { type: 'text/plain;charset=utf-8' }));
+    a.download = `kalkulace-${nm}-${el.date.value.replace(/\./g, '-')}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+  };
+})();
 </script>
 </body>
 </html>

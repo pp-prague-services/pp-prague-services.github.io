@@ -119,7 +119,8 @@
     if (q.price != null && d) {
       const rows = [['Jízda', d.ride]];
       if (d.returnDiscount) rows.push(['Sleva na zpáteční cestu', -d.returnDiscount]);
-      if (d.surcharge) rows.push([`Dojezd mimo Prahu (${d.surchargePercent} %)`, d.surcharge]);
+      const surLabel = (abroad, p) => abroad ? `Dojezd mimo ČR (${p} %)` : `Dojezd mimo Prahu (${p ? (p >= 20 ? "nad 25 km" : "15 až 25 km") + ", " : "do 15 km, "}${p} %)`;
+      if (d.surchargePercent != null) rows.push([surLabel(q.abroad, d.surchargePercent), d.surcharge || 0]);
       if (d.waiting) rows.push(['Čekání mezi cestou tam a zpět', d.waiting]);
       if (d.express) rows.push(['Objednání do 24 hodin', d.express]);
       if (d.holiday) rows.push([`Státní svátek (+${d.holidayPercent} %)`, d.holiday]);
@@ -131,6 +132,7 @@
     }
     if (q.price != null && isAirport(q.pickup)) nodes.push(el('p', { className: 'note', textContent: 'Čekání na terminálu do 60 minut od dohodnutého času vyzvednutí je zdarma.' }));
     if (q.deposit != null) nodes.push(line(`Záloha ${q.depositPercent} %`, A.formatPrice(q.deposit)));
+    if (q.deposit != null) nodes.push(el('p', { className: 'note', style: 'font-size:.88rem;margin:2px 0 0', textContent: 'Záloha slouží k rezervaci termínu.' }));
     if (q.price != null && !repeat) nodes.push(el('p', { className: 'note', textContent: (q.abroad ? 'Cena již zahrnuje mýtné a dálniční známky. ' : '') + 'Cena je nezávazná a konečnou cenu Vám potvrdím před objednáním.' }));
     return nodes;
   }
