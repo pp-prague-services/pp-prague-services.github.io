@@ -482,13 +482,12 @@
     body.style.transform = want ? `translate3d(0,${want}px,0)` : '';
     box.style.transform = `translate3d(0,${Math.max(0, want / 2 - 13)}px,0)`;
     box.style.opacity = String(Math.min(1, want / (TH * 0.6)));
-    if (!want && !wantAnim) body.style.willChange = '';
   };
   const move = (d, animate) => { want = d; wantAnim = !!animate; if (!raf) raf = requestAnimationFrame(apply); };
   const blocked = (t) => t.closest && t.closest('.dotmap,#map,.mapcard,dialog,input,textarea,select,.wheels,#intro,nav.open,[data-no-ptr]');
   document.addEventListener('touchstart', (e) => {
     armed = !loading && e.touches.length === 1 && window.scrollY <= 0 && !document.querySelector('dialog[open]') && !blocked(e.target);
-    if (armed) { startY = e.touches[0].clientY; startX = e.touches[0].clientX; dist = 0; body.style.willChange = 'transform'; }
+    if (armed) { startY = e.touches[0].clientY; startX = e.touches[0].clientX; dist = 0; }
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!armed) return;
