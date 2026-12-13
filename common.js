@@ -459,11 +459,11 @@
   });
 })();
 
-// Obnovení stránky tažením dolů na jejím začátku: ukazatel z 12 čárek ve vínové barvě nad stránkou,
+// Obnovení stránky tažením dolů na jejím začátku: ukazatel z 8 čárek ve vínové barvě nad stránkou,
 // stránka se nehýbe (jen na dotykových zařízeních)
 (() => {
   if (!('ontouchstart' in window)) return;
-  const TH = 64, MAX = 120, N = 12;
+  const TH = 64, MAX = 120, N = 8;
   const box = document.createElement('div');
   box.setAttribute('aria-hidden', 'true');
   box.style.cssText = 'position:fixed;left:50%;width:28px;height:28px;margin-left:-14px;z-index:60;pointer-events:none;opacity:0;transition:opacity .15s';
