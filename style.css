@@ -341,4 +341,9 @@ header.top .brand svg.mark{position:absolute;left:-.012em;top:.017em;height:.72e
 @media(max-width:760px){header.top{padding-top:calc(6px + env(safe-area-inset-top,0px))}}
 
 /* záhlaví: při posouvání dolů se spodní okraj zmenší (výška v rozložení zůstává, aby obsah neposkakoval) */
-@media(max-width:760px){header.top{padding-bottom:6px;margin-bottom:10px}}
+@media(max-width:760px){header.top{padding-bottom:6px;margin-bottom:0}}
+
+/* stránka se nesmí hýbat do stran: pruh s městy se vždy vejde na šířku a vodorovné posouvání je vypnuté */
+html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+.strip{max-width:100%;box-sizing:border-box;overflow:hidden;min-width:0}
+@media(max-width:520px){.strip{font-size:min(.58rem,2.35vw);letter-spacing:.02em;gap:2px;padding-left:16px;padding-right:16px}}

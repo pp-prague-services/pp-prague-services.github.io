@@ -473,7 +473,7 @@
   box.innerHTML = `<svg viewBox="0 0 26 26" width="26" height="26">${ticks}</svg>`;
   document.documentElement.appendChild(box);
   const lines = [...box.querySelectorAll('line')];
-  let startY = 0, armed = false, dist = 0, loading = false, spin = 0;
+  let startY = 0, startX = 0, armed = false, dist = 0, loading = false, spin = 0;
   const paint = (p) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(p * N) ? '1' : '.16'));
   const move = (d, animate) => {
     body.style.transition = animate ? 'transform .25s ease' : 'none';
@@ -484,11 +484,12 @@
   const blocked = (t) => t.closest && t.closest('.dotmap,#map,.mapcard,dialog,input,textarea,select,.wheels,#intro,nav.open,[data-no-ptr]');
   document.addEventListener('touchstart', (e) => {
     armed = !loading && e.touches.length === 1 && window.scrollY <= 0 && !document.querySelector('dialog[open]') && !blocked(e.target);
-    if (armed) { startY = e.touches[0].clientY; dist = 0; }
+    if (armed) { startY = e.touches[0].clientY; startX = e.touches[0].clientX; dist = 0; }
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!armed) return;
     const dy = e.touches[0].clientY - startY;
+    if (Math.abs(e.touches[0].clientX - startX) > Math.abs(dy) && dist === 0) { armed = false; return; }
     if (dy <= 0 || window.scrollY > 0) { if (dist) { move(0, true); paint(0); } dist = 0; return; }
     if (e.cancelable) e.preventDefault();
     dist = Math.min(MAX, dy * 0.5);
