@@ -347,3 +347,10 @@ header.top .brand svg.mark{position:absolute;left:-.012em;top:.017em;height:.72e
 html,body{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
 .strip{max-width:100%;box-sizing:border-box;overflow:hidden;min-width:0}
 @media(max-width:520px){.strip{font-size:min(.58rem,2.35vw);letter-spacing:.02em;gap:2px;padding-left:16px;padding-right:16px}}
+
+/* iPhone: pole formuláře nesmí roztáhnout stránku do šířky (sloupce mohou být užší než jejich obsah) */
+.row{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:360px){.row{grid-template-columns:minmax(0,1fr)}}
+input,select,textarea,button{min-width:0;max-width:100%;box-sizing:border-box}
+label,.row>*,.card,form{min-width:0}
+html{overflow-x:clip}
