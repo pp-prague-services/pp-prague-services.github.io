@@ -467,7 +467,7 @@
   const body = document.body;
   const box = document.createElement('div');
   box.setAttribute('aria-hidden', 'true');
-  box.style.cssText = 'position:fixed;left:50%;top:0;width:26px;height:26px;margin-left:-13px;z-index:1;pointer-events:none;opacity:0';
+  box.style.cssText = 'position:fixed;left:50%;top:0;will-change:transform;width:26px;height:26px;margin-left:-13px;z-index:1;pointer-events:none;opacity:0';
   let ticks = '';
   for (let i = 0; i < N; i++) ticks += `<line x1="13" y1="2" x2="13" y2="8" stroke="#7d0f31" stroke-width="2.4" stroke-linecap="round" transform="rotate(${i * 360 / N} 13 13)" opacity=".16"/>`;
   box.innerHTML = `<svg viewBox="0 0 26 26" width="26" height="26">${ticks}</svg>`;
@@ -475,16 +475,20 @@
   const lines = [...box.querySelectorAll('line')];
   let startY = 0, startX = 0, armed = false, dist = 0, loading = false, spin = 0;
   const paint = (p) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(p * N) ? '1' : '.16'));
-  const move = (d, animate) => {
-    body.style.transition = animate ? 'transform .25s ease' : 'none';
-    body.style.transform = d ? `translateY(${d}px)` : '';
-    box.style.top = Math.max(0, d / 2 - 13) + 'px';
-    box.style.opacity = String(Math.min(1, d / (TH * 0.6)));
+  let raf = 0, want = 0, wantAnim = false;
+  const apply = () => {
+    raf = 0;
+    body.style.transition = wantAnim ? 'transform .25s ease' : 'none';
+    body.style.transform = want ? `translate3d(0,${want}px,0)` : '';
+    box.style.transform = `translate3d(0,${Math.max(0, want / 2 - 13)}px,0)`;
+    box.style.opacity = String(Math.min(1, want / (TH * 0.6)));
+    if (!want && !wantAnim) body.style.willChange = '';
   };
+  const move = (d, animate) => { want = d; wantAnim = !!animate; if (!raf) raf = requestAnimationFrame(apply); };
   const blocked = (t) => t.closest && t.closest('.dotmap,#map,.mapcard,dialog,input,textarea,select,.wheels,#intro,nav.open,[data-no-ptr]');
   document.addEventListener('touchstart', (e) => {
     armed = !loading && e.touches.length === 1 && window.scrollY <= 0 && !document.querySelector('dialog[open]') && !blocked(e.target);
-    if (armed) { startY = e.touches[0].clientY; startX = e.touches[0].clientX; dist = 0; }
+    if (armed) { startY = e.touches[0].clientY; startX = e.touches[0].clientX; dist = 0; body.style.willChange = 'transform'; }
   }, { passive: true });
   document.addEventListener('touchmove', (e) => {
     if (!armed) return;
