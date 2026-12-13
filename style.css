@@ -318,3 +318,8 @@ html,body{overscroll-behavior-y:none}
 .top{background:rgba(251,250,248,.72);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom-color:rgba(221,214,210,.7);-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform}
 
 .swap{display:block;margin:-6px 0 14px;padding:6px 0;border:0;background:none;color:var(--wine);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;min-height:36px}
+
+/* stejné mezery nad a pod odkazem v patičce, menší mezera pod částí Kontakt, světlejší linky mezi kroky */
+#kontakty,#b-kontakty{padding-bottom:16px}
+@media(max-width:760px){#kontakty,#b-kontakty{padding-bottom:12px}footer{padding-top:28px;padding-bottom:calc(97px + env(safe-area-inset-bottom,0px))}}
+.steps li{border-top-color:#d8d0cc}
