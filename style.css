@@ -332,3 +332,7 @@ html,body{overscroll-behavior-y:none}
 
 /* logo PP s průhlednou mezerou mezi písmeny (bez světlého obrysu) */
 header.top .brand svg.mark{position:absolute;left:-.012em;top:.017em;height:.72em;width:auto;display:block;overflow:visible;pointer-events:none;-webkit-user-select:none;user-select:none}
+
+/* spodní lišta „Spočítat cenu / Poptat jízdu“ je skrytá (odkazy zůstávají v menu nahoře) */
+.bar{display:none!important}
+@media(max-width:760px){footer{padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}}

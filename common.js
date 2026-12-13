@@ -22,7 +22,7 @@
       if (!b) return [];
       const r = [`Jízda: ${formatPrice(b.ride)}`];
       if (b.returnDiscount) r.push(`Sleva na zpáteční cestu (−25 %): − ${formatPrice(b.returnDiscount)}`);
-      if (b.surcharge) r.push(`Dojezd mimo Prahu (${b.surchargePercent} %): + ${formatPrice(b.surcharge)}`);
+      if (b.surcharge) r.push(`Dojezd mimo ${q?.abroad ? "ČR" : "Prahu"} (${b.surchargePercent} %): + ${formatPrice(b.surcharge)}`);
       if (b.waiting) r.push(`Čekání mezi cestou tam a zpět: + ${formatPrice(b.waiting)}`);
       if (b.express) r.push(`Objednání do 24 hodin: + ${formatPrice(b.express)}`);
       if (b.holiday) r.push(`Státní svátek (+${b.holidayPercent} %): + ${formatPrice(b.holiday)}`);
@@ -457,4 +457,53 @@
     const form = full.form;
     if (form) form.addEventListener('reset', () => setTimeout(() => { num.value = ''; full.value = ''; }, 0));
   });
+})();
+
+// Obnovení stránky tažením dolů na jejím začátku: červený točící se ukazatel (jen na dotykových zařízeních)
+(() => {
+  if (!('ontouchstart' in window)) return;
+  const TH = 64, MAX = 120, N = 12;
+  const box = document.createElement('div');
+  box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;left:50%;top:0;width:34px;height:34px;margin-left:-17px;z-index:30;pointer-events:none;opacity:0;transform:translateY(0)';
+  let ticks = '';
+  for (let i = 0; i < N; i++) ticks += `<line x1="17" y1="3.5" x2="17" y2="10" stroke="#7d0f31" stroke-width="2.6" stroke-linecap="round" transform="rotate(${i * 30} 17 17)" opacity=".18"/>`;
+  box.innerHTML = `<svg viewBox="0 0 34 34" width="34" height="34">${ticks}</svg>`;
+  document.body.appendChild(box);
+  const lines = [...box.querySelectorAll('line')];
+  let startY = 0, armed = false, dist = 0, loading = false, spin = 0, timer;
+  const topOffset = () => { const h = document.querySelector('header.top'); return (h ? h.getBoundingClientRect().bottom : 0) + 12; };
+  const paint = (progress) => lines.forEach((l, i) => l.setAttribute('opacity', i < Math.round(progress * N) ? '1' : '.18'));
+  const blocked = (t) => t.closest && t.closest('.dotmap,#map,.mapcard,dialog,input,textarea,select,.wheels,#intro,nav.open,[data-no-ptr]');
+  const reset = () => { box.style.transition = 'opacity .2s'; box.style.opacity = '0'; paint(0); };
+  document.addEventListener('touchstart', (e) => {
+    armed = !loading && e.touches.length === 1 && window.scrollY <= 0 && !document.querySelector('dialog[open]') && !blocked(e.target);
+    if (armed) { startY = e.touches[0].clientY; dist = 0; }
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!armed) return;
+    const dy = e.touches[0].clientY - startY;
+    if (dy <= 0 || window.scrollY > 0) { if (dist) reset(); armed = dist > 0 ? false : armed; dist = 0; return; }
+    if (e.cancelable) e.preventDefault();
+    dist = Math.min(MAX, dy * 0.5);
+    box.style.transition = 'none';
+    box.style.top = (topOffset() + dist * 0.4) + 'px';
+    box.style.opacity = String(Math.min(1, dist / TH));
+    paint(Math.min(1, dist / TH));
+  }, { passive: false });
+  const end = () => {
+    if (!armed) return;
+    armed = false;
+    if (dist >= TH) {
+      loading = true;
+      box.style.transition = 'none';
+      box.style.opacity = '1';
+      box.style.top = topOffset() + 'px';
+      timer = setInterval(() => { spin = (spin + 1) % N; lines.forEach((l, i) => l.setAttribute('opacity', String(0.18 + 0.82 * (((i - spin + N) % N) / N)))); }, 80);
+      setTimeout(() => location.reload(), 350);
+    } else if (dist) reset();
+    dist = 0;
+  };
+  document.addEventListener('touchend', end, { passive: true });
+  document.addEventListener('touchcancel', end, { passive: true });
 })();
