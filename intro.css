@@ -1,5 +1,5 @@
 /* Úvodní obrazovka: burgundy pozadí, PP se nakreslí, nahoře Šofér / Bodyguard */
-#intro{position:fixed;inset:0 0 -320px 0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+#intro{position:fixed;top:0;left:0;right:0;bottom:auto;height:calc(100vh + 320px);height:calc(100lvh + 320px);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:radial-gradient(120% 90% at 50% 40%,#8a1236 0%,#7d0f31 45%,#4a0a1e 100%);color:#fff;
   padding:24px calc(24px + env(safe-area-inset-right,0px)) 344px calc(24px + env(safe-area-inset-left,0px));overflow:hidden;transition:opacity .8s ease;will-change:opacity;cursor:pointer}
 #intro.out{opacity:0;pointer-events:none}

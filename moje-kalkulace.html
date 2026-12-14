@@ -21,6 +21,23 @@
     #vys .tot td{font-weight:700;border-bottom:2px solid var(--text)}
     .intern{margin-top:18px;padding:12px;background:var(--tint);font-size:.85rem}
     .err{color:#a00;margin-top:10px}
+    details#mine{margin:0 0 18px;padding:12px 16px}
+    details#mine summary{cursor:pointer;font-weight:600}
+    details#mine label{display:block;margin:12px 0 0}
+    details#mine input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);background:#fff;border-radius:6px}
+    #inv{display:none;margin-top:28px;padding:20px;background:#fff;border:1px solid var(--line)}
+    #inv.on{display:block}
+    #inv h2{font-size:1.35rem;margin:0 0 4px}
+    #inv .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+    #inv .cols p{margin:0 0 4px;font-size:.92rem}
+    #inv table{width:100%;border-collapse:collapse;margin-top:10px}
+    #inv td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+    #inv td:last-child{text-align:right;white-space:nowrap}
+    #inv .tot td{font-weight:700;border-bottom:2px solid var(--text);font-size:1.05rem}
+    #inv .pay{display:flex;gap:18px;align-items:center;margin-top:18px}
+    #inv .pay svg{width:170px;height:170px;flex:none}
+    #inv .small{font-size:.82rem;color:var(--muted,#666)}
+    @media print{body.pinv #vys,body.pinv .intern{display:none!important}body:not(.pinv) #inv{display:none!important}#inv{border:0;padding:0;margin:0}}
     @media print{body>*:not(main),.k,.noprint,.bar,header{display:none!important}main{padding:0!important}#vys{margin:0}.intern{display:none!important}}
   </style>
 </head>
@@ -28,6 +45,19 @@
 <main class="wrap narrow page">
   <h1>Moje kalkulace</h1>
   <p class="muted noprint">Jen pro majitelku. Heslo (OWNER_TOKEN) se nikam neukládá a bez něj server nic nevydá.</p>
+  <details class="panel noprint" id="mine">
+    <summary>Moje údaje pro faktury</summary>
+    <p class="muted" style="font-size:.85rem;margin:8px 0 0">Zadáte jen jednou. Ukládá se pouze v tomto prohlížeči na Vašem telefonu, nikam jinam.</p>
+    <label>Jméno a příjmení (nebo obchodní jméno)<input type="text" id="m_name" autocomplete="off"></label>
+    <label>IČO<input type="text" id="m_ico" inputmode="numeric" autocomplete="off"></label>
+    <label>DIČ (nepovinné, např. CZ12345678)<input type="text" id="m_dic" autocomplete="off"></label>
+    <label>Adresa místa podnikání<input type="text" id="m_addr" autocomplete="off"></label>
+    <label>Číslo účtu včetně kódu banky (např. 1234567890/3030)<input type="text" id="m_acc" inputmode="numeric" autocomplete="off"></label>
+    <label>Telefon nebo e-mail na faktuře (nepovinné)<input type="text" id="m_contact" autocomplete="off"></label>
+    <label class="chk"><input type="checkbox" id="m_nodph" checked> Nejsem plátce DPH (jsem pouze identifikovaná osoba)</label>
+    <div class="btns"><button type="button" class="btn" id="m_save">Uložit moje údaje</button></div>
+    <div class="err" id="m_msg" hidden></div>
+  </details>
   <form class="k panel" id="f" autocomplete="off">
     <label>Heslo<input name="token" type="password" required autocomplete="current-password"></label>
     <label>Vložte zprávu z WhatsAppu
@@ -60,17 +90,29 @@
       <button class="btn gold" id="pdf" type="button">Uložit jako PDF</button>
       <button class="btn" id="txt" type="button">Stáhnout textový soubor</button>
     </div>
+    <div class="noprint" id="fbtns" hidden style="margin-top:18px">
+      <label style="display:block;margin-bottom:10px">Číslo faktury (den, měsíc, rok a pořadí v ten den; zároveň variabilní symbol)<input id="invno" inputmode="numeric" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);background:#fff;border-radius:6px"></label>
+      <div class="btns">
+        <button class="btn gold" id="mk_zal" type="button">Zálohová faktura</button>
+        <button class="btn gold" id="mk_fin" type="button">Faktura s doplatkem</button>
+      </div>
+    </div>
     <p class="muted noprint" style="font-size:.82rem">PDF: v okně tisku zvolte Uložit jako PDF (na iPhonu Sdílet → Uložit do Souborů). Interní údaje (přistavení) se do PDF ani do souboru nedávají.</p>
+  </div>
+  <div id="inv"></div>
+  <div class="btns noprint" id="invbtns" hidden>
+    <button class="btn gold" id="inv_pdf" type="button">Uložit fakturu jako PDF</button>
   </div>
 </main>
 <script src="site-config.js"></script>
+<script src="qr.js"></script>
 <script src="common.js"></script>
 <script>
 (() => {
   const A = window.App, f = document.getElementById('f'), el = f.elements, $ = (i) => document.getElementById(i);
   const Kc = (n) => A.formatPrice(n);
   const fmt = (d) => `${A.formatDate(d)} v ${A.pad(d.getHours())}:${A.pad(d.getMinutes())}`;
-  let last = null;
+  let last = null, lastQ = null, lastRows = [];
 
   el.ret.onchange = () => { $('retrow').hidden = !el.ret.checked; };
 
@@ -113,7 +155,8 @@
     const rows = [];
     const tri = (a, b) => rows.push(`<tr><td>${a}</td><td>${b}</td></tr>`);
     const text = [];
-    const line = (a, b) => { tri(a, b); text.push(b ? `${a}: ${b}` : a); };
+    lastQ = q; lastRows = []; $('fbtns').hidden = true; $('inv').classList.remove('on'); $('invbtns').hidden = true;
+    const line = (a, b) => { tri(a, b); text.push(b ? `${a}: ${b}` : a); if (['Jízda','Čekání mezi cestou tam a zpět'].includes(a) || /^(Sleva|Dojezd|Objednání|Státní|Noční)/.test(a)) lastRows.push([a, b]); };
     if (el.name.value.trim()) line('Zákazník', el.name.value.trim());
     line('Vyzvednutí', q.pickup || el.pickup.value);
     line('Cíl', q.destination || el.dest.value);
@@ -141,8 +184,8 @@
     const hours = (ride - new Date()) / 36e5;
     const dep = q.deposit, rest = q.price - dep;
     let l;
-    if (hours < 48) {
-      l = `Do jízdy zbývá méně než 48 hodin: celá cena ${Kc(q.price)} se platí hned po potvrzení. Termín je rezervován až po přijetí platby.`;
+    if (hours < 24) {
+      l = `Do jízdy zbývá méně než 24 hodin: celá cena ${Kc(q.price)} se platí hned po potvrzení. Termín je rezervován až po přijetí platby.`;
     } else {
       const due = new Date(ride.getTime() - 24 * 36e5);
       l = `Záloha ${q.depositPercent} %: ${Kc(dep)} do 24 hodin od potvrzení. Doplatek ${Kc(rest)} nejpozději ${fmt(due)} (24 hodin před jízdou). Termín je rezervován až po přijetí zálohy.`;
@@ -152,7 +195,97 @@
     const d = q.detail;
     $('intern').innerHTML = d ? `<b>Jen pro Vás (do PDF se nedává):</b><br>Přistavení: ${d.approachKm} km<br>Jízda zákazníka: ${d.rideKm} km<br>Čekání: ${Kc(d.waitingCzk)}<br>Vypočtená cena: ${Kc(d.calculatedPrice)}` : '';
     $('vys').hidden = false; last = text.join('\n');
+    $('fbtns').hidden = false; $('invno').value = nextNo();
   }
+
+
+  // ===== Moje údaje (jen v tomto prohlížeči) =====
+  const KEY = 'pp_mine', CNT = 'pp_inv_cnt';
+  const mf = ['name', 'ico', 'dic', 'addr', 'acc', 'contact'];
+  const store = {
+    get: (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  };
+  const mine = () => store.get(KEY) || {};
+  (() => { const m = mine(); mf.forEach((k) => { if (m[k]) $('m_' + k).value = m[k]; }); if (m.nodph === false) $('m_nodph').checked = false; })();
+  $('m_save').onclick = () => {
+    const m = { nodph: $('m_nodph').checked }; mf.forEach((k) => { m[k] = $('m_' + k).value.trim(); });
+    const e = $('m_msg'); e.hidden = false;
+    if (!store.set(KEY, m)) { e.style.color = '#a00'; e.textContent = 'Údaje se nepodařilo uložit (prohlížeč to zakazuje, např. soukromé okno).'; return; }
+    e.style.color = '#2a6a2a'; e.textContent = 'Uloženo na tomto zařízení.';
+  };
+  // číslo faktury = DDMMRR + pořadí v ten den (např. 14122601, 14122602); zároveň variabilní symbol
+  const dayCode = () => { const d = new Date(); return String(d.getDate()).padStart(2, '0') + String(d.getMonth() + 1).padStart(2, '0') + String(d.getFullYear()).slice(-2); };
+  const nextNo = () => { const c = store.get(CNT); const n = c && c.d === dayCode() ? c.n + 1 : 1; return dayCode() + String(n).padStart(2, '0'); };
+  const bumpNo = (no) => { const d = no.slice(0, 6), n = Number(no.slice(6)); if (d === dayCode() && n > 0) store.set(CNT, { d, n }); };
+
+  // ===== IBAN a QR platba (SPAYD) =====
+  function toIban(acc) {
+    const m = String(acc).replace(/\s+/g, '').match(/^(?:(\d{1,6})-)?(\d{2,10})\/(\d{4})$/);
+    if (!m) return null;
+    const bban = m[3] + (m[1] || '').padStart(6, '0') + m[2].padStart(10, '0');
+    const n = BigInt(bban + '123500');
+    const chk = String(98n - (n % 97n)).padStart(2, '0');
+    return 'CZ' + chk + bban;
+  }
+  const ascii = (t, max) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 .,\-\/]/g, '').toUpperCase().slice(0, max);
+  const spayd = (iban, amount, vs, msg, rn) => `SPD*1.0*ACC:${iban}*AM:${amount.toFixed(2)}*CC:CZK*X-VS:${vs}*MSG:${ascii(msg, 60)}*RN:${ascii(rn, 35)}*`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const dmy = (d) => A.formatDate(d);
+
+  function invoice(kind) {
+    const q = lastQ, m = mine(), no = $('invno').value.trim();
+    const bad = [];
+    if (!q || q.price == null) return;
+    if (!/^\d{4,10}$/.test(no)) bad.push('číslo faktury (4 až 10 číslic)');
+    if (!m.name) bad.push('jméno'); if (!m.ico) bad.push('IČO'); if (!m.addr) bad.push('adresu'); if (!m.acc) bad.push('číslo účtu');
+    const iban = m.acc ? toIban(m.acc) : null;
+    if (m.acc && !iban) bad.push('číslo účtu ve tvaru 1234567890/3030');
+    if (bad.length) { show('Doplňte v „Moje údaje pro faktury“: ' + bad.join(', ') + '.'); $('mine').open = true; return; }
+    show('');
+    const ride = A.parseDateTime(el.date.value.trim(), el.time.value.trim());
+    const today = new Date();
+    const dep = q.deposit, rest = q.price - dep;
+    const cust = el.name.value.trim() || 'Zákazník';
+    const trip = `${q.pickup || el.pickup.value} → ${q.destination || el.dest.value}, ${el.date.value} v ${el.time.value}${el.ret.checked ? ' (tam a zpět)' : ''}`;
+    let title, rows = '', due, pay, note = '';
+    if (kind === 'zal') {
+      title = `Zálohová faktura č. ${no}`;
+      due = new Date(today.getTime() + 24 * 36e5);
+      pay = dep;
+      rows = `<tr><td>Záloha ${q.depositPercent} % na přepravu osob: ${esc(trip)}</td><td>${Kc(dep)}</td></tr><tr class="tot"><td>K úhradě</td><td>${Kc(dep)}</td></tr>`;
+      note = `Celková cena přepravy je ${Kc(q.price)}. Zbývající část ${Kc(rest)} je splatná nejpozději 24 hodin před jízdou. Termín je rezervován okamžikem připsání zálohy. Zálohová faktura není daňovým dokladem.`;
+    } else {
+      title = `Faktura č. ${no}`;
+      const d24 = new Date(ride.getTime() - 24 * 36e5);
+      due = d24 > today ? d24 : today;
+      pay = rest;
+      rows = `<tr><td colspan="2"><b>Přeprava osob: ${esc(trip)}</b></td></tr>` + lastRows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('') +
+        `<tr><td>Celková cena</td><td>${Kc(q.price)}</td></tr><tr><td>Uhrazená záloha</td><td>− ${Kc(dep)}</td></tr><tr class="tot"><td>K úhradě</td><td>${Kc(rest)}</td></tr>`;
+    }
+    const tail = ` ${el.date.value} ${el.time.value}`, head = kind === 'zal' ? 'Zaloha ' : 'Doplatek ';
+    const nm = ascii(cust, 60 - ascii(head, 60).length - ascii(tail, 60).length).trim();
+    const spd = spayd(iban, pay, no, head + nm + tail, m.name);
+    let qr = ''; try { qr = QR.svg(spd, 2); } catch (e) { qr = ''; }
+    const fmtAcc = esc(m.acc), ibanS = iban.replace(/(.{4})/g, '$1 ').trim();
+    $('inv').innerHTML = `<h2>${esc(title)}</h2>
+      <p class="small">Datum vystavení: ${dmy(today)} &nbsp;·&nbsp; Datum splatnosti: ${dmy(due)}${kind === 'fin' ? ' &nbsp;·&nbsp; Datum uskutečnění plnění: ' + dmy(ride) : ''}</p>
+      <div class="cols">
+        <div><p class="small">Dodavatel</p><p><b>${esc(m.name)}</b></p><p>${esc(m.addr)}</p><p>IČO: ${esc(m.ico)}</p>${m.dic ? `<p>DIČ: ${esc(m.dic)}</p>` : ''}${m.nodph ? '<p class="small">Dodavatel není plátcem DPH, je pouze identifikovanou osobou.</p>' : ''}${m.contact ? `<p>${esc(m.contact)}</p>` : ''}</div>
+        <div><p class="small">Odběratel</p><p><b>${esc(cust)}</b></p></div>
+      </div>
+      <table>${rows}</table>
+      <div class="pay">${qr}<div>
+        <p><b>Platební údaje</b></p><p>Číslo účtu: ${fmtAcc}</p><p>IBAN: ${esc(ibanS)}</p><p>Variabilní symbol: ${esc(no)}</p><p>Částka: <b>${Kc(pay)}</b></p><p class="small">Platba bankovním převodem. QR kód načtěte v aplikaci své banky.</p>
+      </div></div>
+      ${note ? `<p class="small" style="margin-top:14px">${esc(note)}</p>` : ''}`;
+    $('inv').classList.add('on'); $('invbtns').hidden = false;
+    bumpNo(no); $('invno').value = nextNo();
+    $('inv').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  $('mk_zal').onclick = () => invoice('zal');
+  $('mk_fin').onclick = () => invoice('fin');
+  $('inv_pdf').onclick = () => { document.body.classList.add('pinv'); window.addEventListener('afterprint', () => document.body.classList.remove('pinv'), { once: true }); window.print(); };
 
   $('pdf').onclick = () => window.print();
   $('txt').onclick = () => {
