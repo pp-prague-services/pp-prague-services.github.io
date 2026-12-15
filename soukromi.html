@@ -48,7 +48,7 @@
 <script src="site-config.js"></script>
 <script>
   const s = window.SITE;
-  const parts = [s.driverName, s.businessId && 'IČO ' + s.businessId, s.businessInfo, s.phoneDisplay].filter(Boolean);
+  const parts = [s.driverName, s.businessId && 'IČO ' + s.businessId, s.businessInfo, s.businessAddress && 'se sídlem (místem podnikání) ' + s.businessAddress, s.phoneDisplay].filter(Boolean);
   if (parts.length) document.getElementById('controller').textContent = parts.join(', ');
 </script>
 </body>

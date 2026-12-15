@@ -7,6 +7,7 @@ window.SITE = {
   phoneDisplay: '+420 735 921 137 (k dispozici jsou pouze zprávy přes WhatsApp)',      // např. '+420 777 123 456'
   driverName: 'Eliška Petrů',        // vaše jméno
   businessId: '21038546',        // IČO
+  businessAddress: 'Dostalové 1312, 152 00 Praha 5',   // místo podnikání (veřejné)
   businessInfo: 'fyzická osoba zapsaná v živnostenském rejstříku',      // další povinné údaje (sídlo podnikání, zápis v rejstříku, koncese)
   turnstileSiteKey: '',  // volitelné: veřejný klíč Cloudflare Turnstile
   heroPhoto: '',         // např. 'hero.jpg' (vaše fotografie vozu)
