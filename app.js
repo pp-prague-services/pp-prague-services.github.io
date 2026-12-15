@@ -120,7 +120,7 @@
       const rows = [['Jízda', d.ride]];
       if (d.returnDiscount) rows.push(['Sleva na zpáteční cestu', -d.returnDiscount]);
       const surLabel = (abroad, p) => abroad ? `Dojezd mimo ČR (${p} %)` : `Dojezd mimo Prahu (${p ? (p >= 20 ? "nad 25 km" : "15 až 25 km") + ", " : "do 15 km, "}${p} %)`;
-      if (d.surchargePercent != null) rows.push([surLabel(q.abroad, d.surchargePercent), d.surcharge || 0]);
+      if (d.surchargePercent != null && d.expressZone !== 'prague') rows.push([surLabel(q.abroad, d.surchargePercent), d.surcharge || 0]);
       if (d.waiting) rows.push(['Čekání mezi cestou tam a zpět', d.waiting]);
       const expLabel = (z) => `Objednání do 24 hodin (${z === "abroad" ? "mimo ČR" : z === "outside" ? "mimo Prahu" : "Praha"})`;
       if (d.express) rows.push([expLabel(d.expressZone), d.express]);

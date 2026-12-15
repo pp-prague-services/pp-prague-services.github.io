@@ -171,7 +171,7 @@
     const b = q.breakdown || {};
     if (b.ride) line('Jízda', Kc(b.ride));
     if (b.returnDiscount) line('Sleva na zpáteční cestu (−25 %)', '− ' + Kc(b.returnDiscount));
-    if (b.surchargePercent != null) line((((abroad, p) => abroad ? `Dojezd mimo ČR (${p} %)` : `Dojezd mimo Prahu (${p ? (p >= 20 ? "nad 25 km" : "15 až 25 km") + ", " : "do 15 km, "}${p} %)`)(q.abroad, b.surchargePercent)), '+ ' + Kc(b.surcharge || 0));
+    if (b.surchargePercent != null && b.expressZone !== 'prague') line((((abroad, p) => abroad ? `Dojezd mimo ČR (${p} %)` : `Dojezd mimo Prahu (${p ? (p >= 20 ? "nad 25 km" : "15 až 25 km") + ", " : "do 15 km, "}${p} %)`)(q.abroad, b.surchargePercent)), '+ ' + Kc(b.surcharge || 0));
     if (b.waiting) line('Čekání mezi cestou tam a zpět', '+ ' + Kc(b.waiting));
     if (b.express) line('Objednání do 24 hodin (' + (b.expressZone === 'abroad' ? 'mimo ČR' : b.expressZone === 'outside' ? 'mimo Prahu' : 'Praha') + ')', '+ ' + Kc(b.express));
     if (b.holiday) line(`Státní svátek (+${b.holidayPercent} %)`, '+ ' + Kc(b.holiday));
