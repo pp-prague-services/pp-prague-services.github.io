@@ -34,3 +34,7 @@ html.intro-on:not(.intro-ready) body{opacity:0}
 #intro.rm .t2{opacity:.7!important}
 #intro.rm .mono{transform:none!important}
 #intro.rm .skip{opacity:0!important}
+
+/* pod spodní lištou Safari: při úvodu je vše za úvodní obrazovkou skryté a pozadí je bordó */
+html.intro-on{background:#4a0a1e}
+html.intro-on:not(:has(#intro.out)) body>*:not(#intro){visibility:hidden}

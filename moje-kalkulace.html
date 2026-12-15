@@ -36,6 +36,9 @@
     #inv .tot td{font-weight:700;border-bottom:2px solid var(--text);font-size:1.05rem}
     #inv .pay{display:flex;gap:18px;align-items:center;margin-top:18px}
     #inv .pay svg{width:170px;height:170px;flex:none}
+    #inv [data-ph]:empty::before{content:attr(data-ph);color:#999;font-size:.85rem}
+    #inv:focus{outline:0}
+    @media print{#inv [data-ph]:empty::before{content:''}}
     #inv .small{font-size:.82rem;color:var(--muted,#666)}
     @media print{body.pinv #vys,body.pinv .intern{display:none!important}body:not(.pinv) #inv{display:none!important}#inv{border:0;padding:0;margin:0}}
     @media print{body>*:not(main),.k,.noprint,.bar,header{display:none!important}main{padding:0!important}#vys{margin:0}.intern{display:none!important}}
@@ -101,6 +104,7 @@
   </div>
   <div id="inv"></div>
   <div class="btns noprint" id="invbtns" hidden>
+    <p class="muted" style="font-size:.85rem;margin:0 0 10px">Vše na faktuře můžete před uložením přepsat klepnutím do textu. QR kód se tím nemění: obsahuje částku, kterou kalkulačka spočítala.</p>
     <button class="btn gold" id="inv_pdf" type="button">Uložit fakturu jako PDF</button>
   </div>
 </main>
@@ -112,6 +116,7 @@
   const A = window.App, f = document.getElementById('f'), el = f.elements, $ = (i) => document.getElementById(i);
   const Kc = (n) => A.formatPrice(n);
   const fmt = (d) => `${A.formatDate(d)} v ${A.pad(d.getHours())}:${A.pad(d.getMinutes())}`;
+  let custPhone = '';
   let last = null, lastQ = null, lastRows = [];
 
   el.ret.onchange = () => { $('retrow').hidden = !el.ret.checked; };
@@ -120,7 +125,7 @@
   $('read').onclick = () => {
     const t = $('msg').value.replace(/\r/g, '');
     const get = (label) => { const m = t.match(new RegExp('^' + label + ':\\s*(.+)$', 'mi')); return m ? m[1].trim() : ''; };
-    el.name.value = get('Jméno');
+    el.name.value = get('Jméno'); custPhone = get('Telefon');
     el.pickup.value = get('Vyzvednutí');
     el.dest.value = get('Cíl');
     const dt = get('Datum a čas').match(/(\d{1,2}\.\d{1,2}\.\d{4})\s*v\s*(\d{1,2}:\d{2})/);
@@ -272,13 +277,14 @@
       <p class="small">Datum vystavení: ${dmy(today)} &nbsp;·&nbsp; Datum splatnosti: ${dmy(due)}${kind === 'fin' ? ' &nbsp;·&nbsp; Datum uskutečnění plnění: ' + dmy(ride) : ''}</p>
       <div class="cols">
         <div><p class="small">Dodavatel</p><p><b>${esc(m.name)}</b></p><p>${esc(m.addr)}</p><p>IČO: ${esc(m.ico)}</p>${m.dic ? `<p>DIČ: ${esc(m.dic)}</p>` : ''}${m.nodph ? '<p class="small">Dodavatel není plátcem DPH, je pouze identifikovanou osobou.</p>' : ''}${m.contact ? `<p>${esc(m.contact)}</p>` : ''}</div>
-        <div><p class="small">Odběratel</p><p><b>${esc(cust)}</b></p></div>
+        <div><p class="small">Odběratel</p><p><b>${esc(cust)}</b></p>${custPhone ? `<p>Tel.: ${esc(custPhone)}</p>` : ''}<p data-ph="Adresa, IČO (nepovinné): klepněte a doplňte"></p></div>
       </div>
       <table>${rows}</table>
       <div class="pay">${qr}<div>
         <p><b>Platební údaje</b></p><p>Číslo účtu: ${fmtAcc}</p><p>IBAN: ${esc(ibanS)}</p><p>Variabilní symbol: ${esc(no)}</p><p>Částka: <b>${Kc(pay)}</b></p><p class="small">Platba bankovním převodem. QR kód načtěte v aplikaci své banky.</p>
       </div></div>
       ${note ? `<p class="small" style="margin-top:14px">${esc(note)}</p>` : ''}`;
+    $('inv').contentEditable = 'true'; $('inv').querySelector('svg').contentEditable = 'false';
     $('inv').classList.add('on'); $('invbtns').hidden = false;
     bumpNo(no); $('invno').value = nextNo();
     $('inv').scrollIntoView({ behavior: 'smooth', block: 'start' });
