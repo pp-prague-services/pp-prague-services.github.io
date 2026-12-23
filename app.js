@@ -42,9 +42,16 @@
   // --- zpáteční jízda ---
   const calc = $('#calc');
   const form = $('#inquiry');
-  calc.addEventListener('change', syncReturn);
+  calc.addEventListener('change', (ev) => {
+    // zpáteční jízda bez čekání a s čekáním se vzájemně vylučují
+    const e = calc.elements;
+    if (ev.target === e.isReturn && e.isReturn.checked) e.isReturnWait.checked = false;
+    if (ev.target === e.isReturnWait && e.isReturnWait.checked) e.isReturn.checked = false;
+    syncReturn();
+  });
   function syncReturn() {
-    $('.return-box', calc).hidden = !calc.elements.isReturn.checked;
+    const e = calc.elements;
+    $('.return-box', calc).hidden = !(e.isReturn.checked || e.isReturnWait.checked);
   }
   // letiště v češtině, slovenštině, němčině, polštině, angličtině i dalších jazycích, včetně nejčastějších názvů bez slova „letiště“
   const isAirport = (text) => /leti[sc]t|letisk|airport|aerodrom|aeroport|aeroporto|aeropuerto|flughafen|flugplatz|lotnisk|port lotniczy|ruzyn|schwechat|okecie|chopin|vaclava havla|vaclav havel|ivanka|ba[sš]kovice|BER\b|\b(PRG|VIE|WAW|BTS|MUC|FRA)\b/i.test(String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0142/g, 'l'));
@@ -70,7 +77,7 @@
   $('#return-term').append(returnTerm);
   syncReturn();
   // zpáteční jízda: null, když ji zákazník nechce, jinak datum a čas vyzvednutí na zpáteční cestě
-  const stopOf = () => (calc.elements.isReturn.checked ? readTerm(returnTerm) : null);
+  const stopOf = () => (calc.elements.isReturnWait.checked ? { ...readTerm(returnTerm), wait: true } : calc.elements.isReturn.checked ? { ...readTerm(returnTerm), wait: false } : null);
   const returnProblem = (term, ret) => {
     if (!ret) return '';
     if (!ret.date || !ret.time) return 'Vyberte datum i čas vyzvednutí na zpáteční jízdě.';
@@ -83,7 +90,7 @@
     if (term === mainTermValue) return ret;
     const gap = A.parseDateTime(ret.date, ret.time) - A.parseDateTime(mainTermValue.date, mainTermValue.time);
     const at = new Date(A.parseDateTime(term.date, term.time).getTime() + gap);
-    return { date: A.formatDate(at), time: `${A.pad(at.getHours())}:${A.pad(at.getMinutes())}` };
+    return { date: A.formatDate(at), time: `${A.pad(at.getHours())}:${A.pad(at.getMinutes())}`, wait: ret.wait };
   };
   const termTitle = (t, n, many) => el('h3', { className: 'term-title', textContent: `${many ? `Termín ${n}: ` : ''}${t.date} v ${t.time}` });
   const readTerm = (root) => ({ date: $('[data-kind=date]', root).dataset.value, time: $('[data-kind=time]', root).dataset.value });
@@ -236,6 +243,7 @@
       const ask = (t) => fetchQuote(d.pickup, d.destination, returnFor(t, d.terms[0], d.stop), within24h(t), t.date, t.time).catch(() => null);
       try { d.quote = await fetchQuote(d.pickup, d.destination, d.stop, d.express, d.terms[0].date, d.terms[0].time); }
       catch (err) { d.quote = { price: null, reason: `${err.message} Poptávku můžete přesto odeslat.` }; }
+      d.altStops = d.terms.slice(1).map((t) => returnFor(t, d.terms[0], d.stop));
       d.altQuotes = await Promise.all(d.terms.slice(1).map(ask));
       if (mine !== version) return; // zákazník mezitím něco změnil
       if (d.quote.status === 'unavailable') { error.textContent = d.quote.reason; return; }

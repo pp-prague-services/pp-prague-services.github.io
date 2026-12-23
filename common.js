@@ -36,28 +36,32 @@
       if (q?.deposit != null) out.push(`Záloha ${q.depositPercent} % po potvrzení: ${formatPrice(q.deposit)}`);
       return out;
     };
+    const alts = d.altQuotes || [];
     const lines = [
       'Dobrý den, posílám nezávaznou poptávku jízdy.', '',
       `Jméno: ${d.name}`,
-      `Telefon: ${d.phone}`,
+      `Telefon: ${d.phone}`, '',
       `Vyzvednutí: ${d.pickup}`,
       `Cíl: ${d.destination}`,
+      ...(d.terminal ? [`Terminál: ${d.terminal}`] : []), '',
       `Datum a čas: ${term(d.terms[0])}`,
       `Počet cestujících: ${d.passengers}`,
-      `Zavazadla: ${d.bags}`,
-      `Zpáteční cesta: ${!d.stop ? 'ne' : `ano, vyzvednutí ${d.stop.date} v ${d.stop.time}`}`,
+      `Zavazadla: ${d.bags}`, '',
+      `Zpáteční cesta: ${!d.stop ? 'ne' : `ano, ${d.stop.wait === false ? 'bez čekání' : 's čekáním'}, vyzvednutí ${d.stop.date} v ${d.stop.time}`}`,
+      `Čekání při vyzvednutí: ${d.pickupAirport ? 'na letišti do 60 minut od dohodnutého času zdarma (v ceně)' : 'do 15 minut zdarma, dále 100 Kč za každých započatých 15 minut'}`, '',
     ];
-    if (d.terminal) lines.push(`Terminál: ${d.terminal}`);
-    lines.push(`Čekání při vyzvednutí: ${d.pickupAirport ? 'na letišti do 60 minut od dohodnutého času zdarma (v ceně)' : 'do 15 minut zdarma, dále 100 Kč za každých započatých 15 minut'}`);
-    if (d.express) lines.push('Objednávka individuálně do 24 hodin: ano');
-    lines.push('', ...priceBlock(d.quote));
+    if (alts.length) lines.push(`HLAVNÍ TERMÍN: ${term(d.terms[0])}`);
+    lines.push(...priceBlock(d.quote));
     if (d.quote?.abroad) lines.push('Cesta mimo ČR: ano (cena zahrnuje mýtné a známky)');
+    // alternativní termín: samostatný oddíl s vlastním výpočtem
+    alts.forEach((q, i) => {
+      const st = (d.altStops || [])[i];
+      lines.push('', '――――――――――――――――', `ALTERNATIVNÍ TERMÍN: ${term(d.terms[i + 1])}`,
+        ...(st ? [`Zpáteční cesta: ano, ${st.wait === false ? 'bez čekání' : 's čekáním'}, vyzvednutí ${st.date} v ${st.time}`] : []), ...priceBlock(q));
+      if (q?.abroad) lines.push('Cesta mimo ČR: ano (cena zahrnuje mýtné a známky)');
+    });
     if (d.note) lines.push('', `Poznámka: ${d.note}`);
     lines.push('', 'Beru na vědomí, že jde o nezávaznou poptávku. Souhlasím s podmínkami a seznámil(a) jsem se se zpracováním údajů: ano.');
-    // alternativní termín je úplně dole a má vlastní výpočet
-    (d.altQuotes || []).forEach((q, i) => {
-      lines.push('', `Alternativní termín: ${term(d.terms[i + 1])}`, ...priceBlock(q));
-    });
     return lines.join('\n');
   }
 
@@ -100,7 +104,7 @@
   // datum "DD.MM.RRRR" -> "RRRR-MM-DD"
   const isoDate = (d) => (d ? d.split('.').reverse().join('-') : '');
   const tripBody = (pickup, destination, stop, express, date, time) => ({ pickup, destination, express: !!express, date: isoDate(date), time: /^\d{1,2}:\d{2}$/.test(time || '') ? pad(time.split(':')[0]) + ':' + time.split(':')[1] : undefined,
-    trip: stop ? 'return' : 'oneway',
+    trip: stop ? (stop.wait === false ? 'later' : 'return') : 'oneway',
     ...(stop ? { returnDate: isoDate(stop.date), returnTime: /^\d{1,2}:\d{2}$/.test(stop.time || '') ? pad(stop.time.split(':')[0]) + ':' + stop.time.split(':')[1] : undefined } : {}) });
 
   // Termín v minulosti nejde vybrat: pokud je dnešní den a čas už uplynul, čas se přesune na nejbližší možný (po 5 minutách)

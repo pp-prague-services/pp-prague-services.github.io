@@ -20,7 +20,7 @@
   <link rel="shortcut icon" href="favicon.ico?v=5">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
   <link rel="stylesheet" href="style.css?v=27">
-  <link rel="stylesheet" href="intro.css?v=4">
+  <link rel="stylesheet" href="intro.css?v=6">
   <script src="intro.js"></script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Service","name":"Osobní a soukromá řidička","serviceType":"Osobní přeprava na objednávku","areaServed":["Praha","Česká republika","Německo","Rakousko","Polsko","Slovensko"]}
@@ -63,6 +63,7 @@
         <label class="check"><input type="checkbox" name="hasAlt"> Alternativní termín</label>
         <div id="alt-term" class="term" hidden></div>
         <label class="check"><input type="checkbox" name="isReturn"> Chci i zpáteční jízdu</label>
+        <label class="check"><input type="checkbox" name="isReturnWait"> Chci i zpáteční jízdu s čekáním</label>
         <div class="return-box" hidden>
           <div id="return-term"></div>
         </div>
@@ -107,7 +108,7 @@
         <div><dt>Minimální objednávka</dt><dd data-price="minFare"></dd><small>Platí i pro krátkou jízdu.</small></div>
         <div><dt>Záloha předem</dt><dd class="tiers"><span><span>Praha a Středočeský kraj</span> <b data-price="depositPercentNear"></b></span><span><span>ostatní kraje a zahraničí</span> <b data-price="depositPercent"></b></span></dd></div>
         <div><dt>Cesta do cíle mimo Prahu</dt><dd class="tiers"><span><span>do <span data-price="surchargeFreeKm"></span></span> <b>bez příplatku</b></span><span><span><span data-price="surchargeFreeKm"></span> až <span data-price="surchargeNearKm"></span></span> <b data-price="surchargeNearPercent"></b></span><span><span>nad <span data-price="surchargeNearKm"></span></span> <b data-price="surchargeFarPercent"></b></span></dd><small>Příplatek, pokud nevyužijete zpáteční jízdu.</small></div>
-        <div><dt>Cesta zpět</dt><dd data-price="returnDiscountPercent"></dd><small>Sleva na zpáteční cestu.</small></div>
+        <div><dt>Cesta zpět</dt><dd data-price="returnDiscountPercent"></dd><small>Sleva na zpáteční cestu platí pouze u zpáteční jízdy s čekáním.</small></div>
         <div><dt>Čekání při vyzvednutí</dt><dd class="tiers"><span>na letišti do 60 minut od dohodnutého času zdarma</span><span>jinde do 15 minut zdarma</span><span>každých dalších započatých 15 minut <b data-price="waitingPer15Min"></b></span></dd><small>Platí při vyzvednutí na sjednaném místě. Parkovné je v ceně.</small></div>
         <div><dt>Čekání mezi cestou tam a zpět</dt><dd class="tiers"><span>každých 15 minut, do 1 hodiny <b data-price="waitingPer15Min"></b></span><span>3 hodiny <b data-price="waiting3h"></b></span><span>6 hodin <b data-price="waiting6h"></b></span><span>12 hodin <b data-price="waiting12h"></b></span><span>24 hodin <b data-price="waiting24h"></b></span><span>48 hodin <b data-price="waiting48h"></b></span></dd><small>Delší čekání se počítá podle nejbližšího vyššího času, např. 4 hodiny jako 6 hodin. Veškeré náklady řidičky během čekání jsou zahrnuty v ceně.</small></div>
         <div id="na-zavolani"><dt>Individuálně do 24 hodin</dt><dd class="tiers"><span>Praha <b data-price="shortNoticeFee"></b></span><span>mimo Prahu <b data-price="shortNoticeFeeOutside"></b></span><span>mimo ČR <b data-price="shortNoticeFeeAbroad"></b></span></dd><small>Příplatek k ceně jízdy.</small></div>
@@ -254,11 +255,11 @@
 </dialog>
 
 <script src="site-config.js"></script>
-<script src="common.js?v=20"></script>
+<script src="common.js?v=23"></script>
 <script src="guard.js?v=5"></script>
 <script src="wheel.js?v=4"></script>
 <script src="map.js?v=10"></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=14"></script>
 <script src="suggest.js?v=2"></script>
 </body>
 </html>
