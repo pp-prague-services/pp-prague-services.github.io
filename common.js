@@ -134,6 +134,7 @@
   const TITLE = { c: document.title, b: 'Osobní ochrana | Praha, letiště, ČR a okolní státy' };
   const vc = document.getElementById('v-c'), vb = document.getElementById('v-b');
   if (!vc || !vb) return;
+  if (vb.hasAttribute('data-soon')) NAV.b = '';   // Bodyguard zatím nemá obsah: v nabídce není nic
   const nav = document.getElementById('nav'), bar = document.querySelector('.bar');
   const links = [...document.querySelectorAll('.brand a')];
   let current = 'c', busy = false;
@@ -144,7 +145,7 @@
     nav.innerHTML = NAV[v]; nav.classList.remove('open');
     const btn = document.querySelector('.menu-btn'); if (btn) btn.setAttribute('aria-expanded', 'false');
     if (bar) bar.hidden = v !== 'c';
-    const fl = document.querySelector('footer a'); if (fl) fl.href = v === 'b' ? 'soukromi-ochrany.html' : 'soukromi.html';
+    const fl = document.querySelector('footer a'); if (fl) fl.href = v === 'b' && !vb.hasAttribute('data-soon') ? 'soukromi-ochrany.html' : 'soukromi.html';
     document.title = TITLE[v];
     mark(v);
     current = v;
