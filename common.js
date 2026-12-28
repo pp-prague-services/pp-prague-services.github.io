@@ -40,7 +40,8 @@
     const lines = [
       'Dobrý den, posílám nezávaznou poptávku jízdy.', '',
       `Jméno: ${d.name}`,
-      `Telefon: ${d.phone}`, '',
+      `Telefon: ${d.phone}`,
+      ...(d.ref ? [`Doporučení: ${d.ref}`] : []), '',
       `Vyzvednutí: ${d.pickup}`,
       `Cíl: ${d.destination}`,
       ...(d.terminal ? [`Terminál: ${d.terminal}`] : []), '',

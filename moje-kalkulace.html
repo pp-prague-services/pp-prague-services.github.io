@@ -46,6 +46,10 @@
     #inv [data-ph]:empty::before{content:attr(data-ph);color:#999;font-size:.85rem}
     #inv:focus{outline:0}
     @media(max-width:560px){#inv{padding:14px}#inv .cols{grid-template-columns:1fr}#inv .pay{flex-direction:column;align-items:flex-start}.k .two2{grid-template-columns:1fr}}
+    #pqr{display:none;text-align:center}#pqr.on{display:block}
+    #pqr svg{width:min(100%,280px);height:auto}
+    #pqr .link{font-size:.8rem;word-break:break-all;color:#666}
+    @media print{body.ppqr #partners,body.ppqr form,body.ppqr #vys,body.ppqr #inv,body.ppqr h1,body.ppqr .outbtn,body.ppqr .noprint{display:none!important}body:not(.ppqr) #pqr{display:none!important}#pqr{border:0}}
     @media print{#inv [data-ph]:empty::before{content:''}}
     #inv .small{font-size:.82rem;color:var(--muted,#666)}
     @media print{body.pinv #vys,body.pinv .intern{display:none!important}body:not(.pinv) #inv{display:none!important}#inv{border:0;padding:0;margin:0}}
@@ -72,6 +76,13 @@
     <div class="btns"><button type="button" class="btn" id="m_save">Uložit moje údaje</button></div>
     <div class="err" id="m_msg" hidden></div>
   </details>
+  <details class="panel noprint" id="partners">
+    <summary>QR kódy pro partnery (hotely, restaurace…)</summary>
+    <p class="muted" style="font-size:.85rem;margin:8px 0 0">Napište název partnera. Vznikne QR kód, který otevře Váš web s předvyplněným polem „Jak jste se o mně dozvěděli“. Název se pak objeví ve zprávě poptávky jako „Doporučení“.</p>
+    <label style="display:block;margin-top:12px">Název partnera<input type="text" id="p_name" maxlength="80" autocomplete="off" placeholder="Např. Hotel Alfa Praha" style="width:100%;box-sizing:border-box;font:inherit;padding:10px;border:1px solid var(--line);background:#fff;border-radius:6px"></label>
+    <div class="btns"><button type="button" class="btn gold" id="p_make">Vytvořit QR kód</button></div>
+  </details>
+  <div id="pqr" class="panel"></div>
   <form class="k panel" id="f" autocomplete="off">
     <label id="tokrow">Heslo<input name="token" type="password" autocomplete="current-password"></label>
     <label>Vložte zprávu z WhatsAppu
@@ -141,6 +152,19 @@
   [['date', 'date'], ['rdate', 'date'], ['time', 'time'], ['rtime', 'time']].forEach(([n, k]) => {
     el[n].addEventListener('input', (ev) => { let d = el[n].value.replace(/\D/g, ''); if (ev.inputType !== 'deleteContentBackward' && d.length === 1 && d > (k === 'date' ? '3' : '2')) d = '0' + d; d = d.slice(0, k === 'date' ? 8 : 4); el[n].value = autoFmt[k](d); });
   });
+
+  // QR kód pro partnera: otevře web s adresou ?p=Název (pole „Jak jste se o mně dozvěděli“ se předvyplní)
+  $('p_make').onclick = () => {
+    const name = $('p_name').value.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const box = $('pqr');
+    if (name.length < 2) { box.classList.add('on'); box.innerHTML = '<p class="err">Napište název partnera.</p>'; return; }
+    const url = location.origin + '/?p=' + encodeURIComponent(name);
+    const esc2 = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    box.innerHTML = `<h2 style="margin:0 0 6px">Private Chauffeur</h2><p style="margin:0 0 12px">Naskenujte QR kód a objednejte si jízdu</p>${QR.svg(url, 2)}<p class="link noprint">${esc2(url)}</p><p class="noprint muted" style="font-size:.85rem">Partner: <b>${esc2(name)}</b></p><div class="btns noprint" style="justify-content:center"><button type="button" class="btn gold" id="p_print">Uložit QR kód jako PDF</button></div>`;
+    box.classList.add('on');
+    $('p_print').onclick = () => { document.body.classList.add('ppqr'); window.addEventListener('afterprint', () => document.body.classList.remove('ppqr'), { once: true }); window.print(); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   // Přihlášení: heslo se po úspěšném použití pamatuje jen na tomto zařízení (30 dní), tlačítko Odhlásit ho smaže
   const AK = 'pp_owner', DAYS = 30;

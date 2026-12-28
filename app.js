@@ -204,10 +204,18 @@
   form.addEventListener('input', invalidate);
   form.addEventListener('change', invalidate);
 
+  // Doporučení: QR kód u partnera (hotel, restaurace…) otevře web s adresou ?p=Název a pole se předvyplní
+  (() => {
+    const clean = (t) => String(t || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    let r = '';
+    try { r = clean(new URLSearchParams(location.search).get('p')); if (r) sessionStorage.setItem('pp_ref', r); else r = clean(sessionStorage.getItem('pp_ref')); } catch (e) {}
+    if (r && !calc.elements.ref.value) calc.elements.ref.value = r;
+  })();
+
   function collect() {
     const v = (n) => form.elements[n].value.trim();
     const d = {
-      name: v('name'), phone: v('phone'), pickup: calc.elements.pickup.value.trim(), destination: calc.elements.destination.value.trim(),
+      ref: calc.elements.ref.value.trim(), name: v('name'), phone: v('phone'), pickup: calc.elements.pickup.value.trim(), destination: calc.elements.destination.value.trim(),
       passengers: v('passengers'), bags: v('bags'), note: v('note'), stop: stopOf(),
       terms: [readTerm(mainTerm), ...(hasAlt.checked ? [readTerm(altTerm)] : [])],
     };
