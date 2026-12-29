@@ -35,6 +35,9 @@ html.intro-on:not(.intro-ready) body{opacity:0}
 #intro.rm .mono{transform:none!important}
 #intro.rm .skip{opacity:0!important}
 
-/* pod spodní lištou Safari: při úvodu je vše za úvodní obrazovkou skryté a pozadí je bordó */
+/* pod spodní lištou Safari: při úvodu je stránka průhledná a pozadí je bordó; po skončení se vše plynule prolne se světlou stránkou */
 html.intro-on{background:#7a1232}
-html.intro-on:not(:has(#intro.out)) body>*:not(#intro){visibility:hidden}
+html.intro-on body{background:#7a1232;transition:background-color .8s ease}
+html.intro-on:has(#intro.out) body{background:#fbfaf8}
+html.intro-on body>*:not(#intro){transition:opacity .8s ease}
+html.intro-on:not(:has(#intro.out)) body>*:not(#intro){opacity:0}

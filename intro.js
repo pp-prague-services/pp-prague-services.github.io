@@ -18,7 +18,7 @@
   // barva horní lišty prohlížeče: během úvodu bordó, potom světlá
   var tc = document.querySelector('meta[name="theme-color"]');
   var tcOld = tc && tc.getAttribute('content');
-  if (tc) tc.setAttribute('content', '#7d0f31');
+  if (tc) tc.setAttribute('content', '#7a1232');
   function done() {
     if (done.d) return; done.d = true;
     if (tc && tcOld) tc.setAttribute('content', tcOld);
